@@ -49,7 +49,7 @@ namespace DunyaMutfagi.Audio
         void OnArrived(IngredientData _) => AudioManager.Play(Sfx.CollectArrive);
         void OnSpecialCreated(Vector2Int _, SpecialKind __) => AudioManager.Play(Sfx.SpecialCreated);
 
-        void OnCombo()
+        void OnCombo(Vector2Int _)
         {
             AudioManager.Play(Sfx.Combo);
             AudioManager.Vibrate();

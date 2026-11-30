@@ -9,7 +9,10 @@ namespace DunyaMutfagi.Save
     {
         const string FileName = "save.json";
 
-        public static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
+        /// <summary>Testlerde gerçek kayda dokunmamak için geçici klasör (yalnızca DunyaMutfagi.Tests).</summary>
+        internal static string DirectoryOverride;
+
+        public static string FilePath => Path.Combine(DirectoryOverride ?? Application.persistentDataPath, FileName);
 
         public static SaveData Load()
         {

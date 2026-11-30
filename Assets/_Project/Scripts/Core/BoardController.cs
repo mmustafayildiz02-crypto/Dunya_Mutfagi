@@ -53,8 +53,8 @@ namespace DunyaMutfagi.Core
         /// <summary>Bir temizleme dalgası başladığında; parametre zincirdeki sırası (0 = ilk). Ses perdesi için.</summary>
         public event Action<int> CellsCleared;
 
-        /// <summary>İki güçlendirici (ya da Şapka) takasla birleştirildiğinde.</summary>
-        public event Action ComboTriggered;
+        /// <summary>İki güçlendirici (ya da Şapka) takasla birleştirildiğinde (birleşme hücresi).</summary>
+        public event Action<Vector2Int> ComboTriggered;
 
         /// <summary>Geçerli bir takas yapıldığında (hamle harcandı).</summary>
         public event Action MoveUsed;
@@ -73,6 +73,9 @@ namespace DunyaMutfagi.Core
         public Board Board { get; private set; }
         public bool IsBusy { get; private set; }
         public bool InputEnabled { get; set; } = true;
+
+        /// <summary>Verilirse yalnızca bu filtrenin izin verdiği takaslar yapılabilir (ör. eğitim).</summary>
+        public Func<Vector2Int, Vector2Int, bool> SwapFilter { get; set; }
 
         Tile[,] tiles;
         System.Random rng;
@@ -264,6 +267,7 @@ namespace DunyaMutfagi.Core
         {
             if (!InputEnabled || IsBusy || Board == null) return false;
             if (!Board.IsInside(a) || !Board.IsInside(b) || (a - b).sqrMagnitude != 1) return false;
+            if (SwapFilter != null && !SwapFilter(a, b)) return false;
             StartCoroutine(SwapRoutine(a, b));
             return true;
         }
@@ -320,7 +324,7 @@ namespace DunyaMutfagi.Core
             bool combo = sa != SpecialKind.None && sb != SpecialKind.None;
             if (hatInvolved || combo)
             {
-                ComboTriggered?.Invoke();
+                ComboTriggered?.Invoke(b);
                 yield return ActivateSwapSpecials(moved: b, other: a);
             }
 

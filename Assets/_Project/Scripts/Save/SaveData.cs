@@ -16,6 +16,9 @@ namespace DunyaMutfagi.Save
         /// <summary>Kazanılmış seviyelerin kimlikleri (LevelData.id).</summary>
         public List<string> completedLevels = new List<string>();
 
+        /// <summary>İlk seviye eğitimi görüldü mü?</summary>
+        public bool tutorialDone;
+
         [Header("Ayarlar")]
         public bool musicOn = true;
         public bool sfxOn = true;

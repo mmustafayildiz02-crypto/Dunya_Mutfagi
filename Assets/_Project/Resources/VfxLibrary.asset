@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e66778eb90977b45958bba300609630, type: 3}
+  m_Name: VfxLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::DunyaMutfagi.Data.VfxLibrary
+  entries:
+  - id: 0
+    prefab: {fileID: 4175341880380130709, guid: a9c9e00aa5c87314bb5995edeab9baf8, type: 3}
+    lifetime: 0.6
+    tintWithIngredient: 1
+    prewarm: 24
+  - id: 1
+    prefab: {fileID: 5084653633749612131, guid: dcf3d23890ac81e4185c69aca6e9ff13, type: 3}
+    lifetime: 0.6
+    tintWithIngredient: 0
+    prewarm: 2
+  - id: 2
+    prefab: {fileID: 11622916500124674, guid: 860a6ea0a4a5cfe41ad94d3594620345, type: 3}
+    lifetime: 0.7
+    tintWithIngredient: 0
+    prewarm: 2
+  - id: 3
+    prefab: {fileID: 5270158185641337429, guid: 362e7641b98498e409da2031b546ef7f, type: 3}
+    lifetime: 0.9
+    tintWithIngredient: 0
+    prewarm: 1
+  - id: 4
+    prefab: {fileID: 1381739985607212510, guid: d19903a03fe971c46b6c609aa8d26855, type: 3}
+    lifetime: 1
+    tintWithIngredient: 0
+    prewarm: 1
+  - id: 5
+    prefab: {fileID: 8688080465202806485, guid: ff543699028d49746909ea7373e625ab, type: 3}
+    lifetime: 0.8
+    tintWithIngredient: 0
+    prewarm: 2
+  - id: 6
+    prefab: {fileID: 910860607067703466, guid: c63d1072b00bcef46a05f6cbf2c6e99f, type: 3}
+    lifetime: 2.5
+    tintWithIngredient: 0
+    prewarm: 1

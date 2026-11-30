@@ -27,10 +27,28 @@ namespace DunyaMutfagi.Economy
             Changed = null;
         }
 
+        // ---------- Test kancaları (yalnızca DunyaMutfagi.Tests erişir) ----------
+
+        /// <summary>Saat; testlerde can dolumunu beklemeden denemek için değiştirilir.</summary>
+        internal static Func<DateTime> Clock = () => DateTime.UtcNow;
+
+        /// <summary>Verilirse Resources'taki ayar yerine bu kullanılır (testler için).</summary>
+        internal static EconomyConfig ConfigOverride;
+
+        /// <summary>Bellekteki durumu unutur; bir sonraki erişimde kayıt yeniden okunur.</summary>
+        internal static void ResetForTests()
+        {
+            data = null;
+            config = null;
+            Changed = null;
+        }
+
+        static DateTime Now() => Clock();
+
         static void EnsureLoaded()
         {
             if (data != null) return;
-            config = Resources.Load<EconomyConfig>("EconomyConfig");
+            config = ConfigOverride != null ? ConfigOverride : Resources.Load<EconomyConfig>("EconomyConfig");
             if (config == null)
             {
                 Debug.LogWarning("Resources/EconomyConfig bulunamadı; varsayılan değerler kullanılıyor.");
@@ -85,7 +103,7 @@ namespace DunyaMutfagi.Economy
             {
                 RegenerateHearts();
                 if (data.hearts >= MaxHearts) return null;
-                var elapsed = DateTime.UtcNow - new DateTime(data.heartTimerStartUtcTicks, DateTimeKind.Utc);
+                var elapsed = Now() - new DateTime(data.heartTimerStartUtcTicks, DateTimeKind.Utc);
                 var left = RefillInterval - elapsed;
                 return left < TimeSpan.Zero ? TimeSpan.Zero : left;
             }
@@ -99,11 +117,11 @@ namespace DunyaMutfagi.Economy
                 if (data.heartTimerStartUtcTicks != 0) { data.heartTimerStartUtcTicks = 0; SaveSystem.Save(data); }
                 return;
             }
-            if (data.heartTimerStartUtcTicks == 0) { data.heartTimerStartUtcTicks = DateTime.UtcNow.Ticks; SaveSystem.Save(data); return; }
+            if (data.heartTimerStartUtcTicks == 0) { data.heartTimerStartUtcTicks = Now().Ticks; SaveSystem.Save(data); return; }
 
             var start = new DateTime(data.heartTimerStartUtcTicks, DateTimeKind.Utc);
-            var elapsed = DateTime.UtcNow - start;
-            if (elapsed < TimeSpan.Zero) { data.heartTimerStartUtcTicks = DateTime.UtcNow.Ticks; return; } // saat geri alınmış
+            var elapsed = Now() - start;
+            if (elapsed < TimeSpan.Zero) { data.heartTimerStartUtcTicks = Now().Ticks; return; } // saat geri alınmış
             int gained = (int)(elapsed.Ticks / RefillInterval.Ticks);
             if (gained <= 0) return;
 
@@ -117,7 +135,7 @@ namespace DunyaMutfagi.Economy
         {
             RegenerateHearts();
             if (data.hearts <= 0) return;
-            if (data.hearts >= MaxHearts) data.heartTimerStartUtcTicks = DateTime.UtcNow.Ticks;
+            if (data.hearts >= MaxHearts) data.heartTimerStartUtcTicks = Now().Ticks;
             data.hearts--;
             Commit();
         }
@@ -152,6 +170,14 @@ namespace DunyaMutfagi.Economy
         {
             if (index <= 0) return true;
             return IsCompleted(country.dishes[index - 1].level);
+        }
+
+        // ---------- Eğitim ----------
+
+        public static bool TutorialDone
+        {
+            get { EnsureLoaded(); return data.tutorialDone; }
+            set { EnsureLoaded(); if (data.tutorialDone == value) return; data.tutorialDone = value; Commit(); }
         }
 
         // ---------- Ayarlar ----------
