@@ -15,5 +15,5 @@ MonoBehaviour:
   id: yesillik
   displayName: "Ye\u015Fil Biber"
   placeholderColor: {r: 0.35, g: 0.72, b: 0.25, a: 1}
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 2550496294294638140, guid: 295cfa0bc0107584290b72d98da040a3, type: 3}
   icon: {fileID: 0}

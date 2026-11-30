@@ -15,5 +15,5 @@ MonoBehaviour:
   id: kiyma
   displayName: "K\u0131yma"
   placeholderColor: {r: 0.8, g: 0.36, b: 0.42, a: 1}
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 4980388614385206324, guid: c778d58d298360948a9e35a4a4b1b476, type: 3}
   icon: {fileID: 0}

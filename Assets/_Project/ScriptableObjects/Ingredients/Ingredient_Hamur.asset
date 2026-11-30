@@ -15,5 +15,5 @@ MonoBehaviour:
   id: hamur
   displayName: Hamur
   placeholderColor: {r: 0.96, g: 0.87, b: 0.68, a: 1}
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 5382338193009242146, guid: e522ec4f3b2358344a97052ccf7733e6, type: 3}
   icon: {fileID: 0}

@@ -21,3 +21,4 @@ MonoBehaviour:
   hat:
     prefab: {fileID: 0}
     ingredientBase: 0
+  placeholderMaterial: {fileID: 2100000, guid: 53af43a3b0c3f5542ba05f0805828b45, type: 2}

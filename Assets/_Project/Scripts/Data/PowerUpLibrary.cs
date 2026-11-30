@@ -35,6 +35,10 @@ namespace DunyaMutfagi.Data
         [Tooltip("Aşçı Şapkası. Rengi yoktur; ingredientBase ve Tint yok sayılır.")]
         public Slot hat = new Slot { ingredientBase = false };
 
+        [Tooltip("Kodla çizilen yer tutucu şekillerin (boş yuvalar, model yokken malzeme küpü, malzeme tabanı) " +
+                 "materyali. Renk _BaseColor ile parça başına verilir. Boşsa Unity'nin varsayılan materyali kullanılır.")]
+        public Material placeholderMaterial;
+
         static PowerUpLibrary cached;
         static bool loaded;
 

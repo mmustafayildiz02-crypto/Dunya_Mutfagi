@@ -15,5 +15,5 @@ MonoBehaviour:
   id: peynir
   displayName: Peynir
   placeholderColor: {r: 1, g: 0.85, b: 0.1, a: 1}
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 5971659883899724225, guid: 13681da4513826341b960c0bad272b10, type: 3}
   icon: {fileID: 0}

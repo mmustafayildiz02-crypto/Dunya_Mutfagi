@@ -155,6 +155,9 @@ namespace DunyaMutfagi.Core
             var collider = go.GetComponent<Collider>();
             if (Application.isPlaying) Destroy(collider);
             else DestroyImmediate(collider); // EditMode testleri
+            var lib = PowerUpLibrary.Instance;
+            if (lib != null && lib.placeholderMaterial != null)
+                go.GetComponent<Renderer>().sharedMaterial = lib.placeholderMaterial;
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
             go.transform.localRotation = localRot;

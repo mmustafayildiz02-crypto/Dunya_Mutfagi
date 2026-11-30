@@ -15,5 +15,5 @@ MonoBehaviour:
   id: lavas
   displayName: "Tortilla/Lava\u015F"
   placeholderColor: {r: 0.82, g: 0.6, b: 0.32, a: 1}
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 1118652051565135398, guid: 8b45eea8208200b40a0dc571fb000d80, type: 3}
   icon: {fileID: 0}

@@ -66,6 +66,10 @@ Genel kurallar (GDD 2 ve 8):
 - Taşın arka yüzü tahta yüzeyine dayanır: yerel **z = +0,2** (`Tile.SurfaceZ`). Derinliği ~0,4 olan bir model tam oturur.
 - **Bağlama:** `ScriptableObjects/Ingredients/Ingredient_*.asset` dosyasındaki `modelPrefab` alanına prefab'ı sürükleyin. Doluysa renkli küp yerine model kullanılır. Gölge, patlama ve düşme animasyonları kendiliğinden uygulanır.
 - `placeholderColor` alanı, model yokken küpün rengi olarak ve **taş patlama efektinin rengi** olarak kullanılır. Model gelince de malzemeye uygun bir renk bırakın.
+- **Bugünkü yer tutucular:** 8 taşın hepsinin basit bir prefab'ı var: `Prefabs/Tiles/Tile_*.prefab` (Hamur = bohça, Kıyma ve Yoğurt = kâse, Salça = domates, Yeşillik = biber, Peynir = delikli dilim, Lavaş = dürüm, Mısır = koçan). Mesh'ler `Models/Placeholders/`, materyaller `Materials/Toon/` altında. Gerçek model gelince `modelPrefab` alanındaki prefab'ı değiştirmek yeterli; yer tutucu dosyalar silinebilir.
+- **Gölgelendirme:** Yer tutucular `Shaders/ToonRim.shader` (URP) kullanıyor: iki tonlu ışık, kenar parlaması (rim) ve parlama noktası. Gerçek modellerde de bu shader kullanılırsa tahtadaki görünüm tutarlı kalır. Ayarlar materyalde: `_BaseColor`, gölge tonu, rim rengi ve genişliği, parlama.
+- **Siluet:** Taşlar yalnızca renkle değil **şekille de** ayırt edilmeli (renk körlüğü ve küçük ekran). Aynı şekli paylaşan taşlar (bugün Kıyma ve Yoğurt kâsesi) içerikleriyle belirgin biçimde ayrılmalı.
+- **Üçgen bütçesi:** Tahtada 64 taş aynı anda görünür. Taş başına **~1.500 üçgeni** ve **en fazla 3–4 materyali** aşmayın. Küçük detaylarda Unity'nin hazır `Sphere`'ini (768 üçgen) kullanmayın; `Models/Placeholders/Mesh_LowSphere` (168 üçgen) yeterli.
 
 ### 2.2 Güçlendiriciler (Bıçak, Tencere, Şapka)
 - **Bağlama:** `Resources/PowerUpLibrary` dosyasında `knife`, `pot` ve `hat` yuvalarına prefab'ı sürükleyin. Yuva boşsa kod bugünkü yer tutucu şekli çizer (`Core/Tile.cs`). Gölge, patlama ve düşme animasyonları kendiliğinden uygulanır.
@@ -75,6 +79,7 @@ Genel kurallar (GDD 2 ve 8):
   - **`Tint` çocuğu:** Modelde adı tam olarak `Tint` olan bir çocuk objenin altındaki bütün mesh'ler oyunda malzeme rengine boyanır (ör. tencerenin içindeki yemek, bıçak sapındaki şerit). Bu parçaların materyali beyaz ya da açık gri olsun; renk üstüne çarpılır.
   - **`ingredientBase`:** Açıksa (varsayılan) modelin arkasına, tahtaya dayalı ince bir malzeme renginde plaka konur. Model malzemeyi `Tint` ile yeterince gösteriyorsa kapatın.
 - Şapkanın rengi yoktur; `Tint` ve `ingredientBase` şapkada yok sayılır.
+- `placeholderMaterial` alanı (bugün `Materials/Toon/Toon_Base`), kodla çizilen yer tutucu şekillerin materyalidir: boş yuvalar, model yokken malzeme küpü ve `ingredientBase` plakası. Renk parça başına `_BaseColor` ile verilir. Boş bırakılırsa Unity'nin varsayılan materyali kullanılır.
 
 ### 2.3 Aşamalı bitmiş yemekler (üst ekran tabağı)
 - GDD 8.D'ye göre her yemek **3 ayrı prefab katmanı** olarak teslim edilir. Örnek: `Prefabs/Dishes/Manti_Layer1_Pieces`, `_Layer2_Yogurt`, `_Layer3_SauceMint`.
@@ -256,7 +261,8 @@ Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada bird
 | Font / TextMeshPro | Varsayılan font kullanılıyor | UI Artist + Programcı |
 | MVP içeriği: Türkiye, İtalya, Meksika (9 yemek) | Hepsi oynanabilir; tabak katmanları ve taşlar yer tutucu | 3D Artist |
 | Ülke başına 10 yemeğe genişleme (GDD v1.2) | Kapsam dışı bırakıldı; MVP sonrası | Ekip kararı |
-| Hamur ve Yoğurt taşlarının ayırt edilmesi | Yer tutucu renkleri (krem/beyaz) Lazanya'da birbirine yakın; modelde siluet farkı belirgin olmalı | 3D Artist |
+| Hamur ve Yoğurt taşlarının ayırt edilmesi | Yer tutucu modellerle çözüldü (bohça ve mavi kâse, bkz. 2.1); gerçek modellerde de siluet farkı korunmalı | 3D Artist |
+| Taş modelleri | 8 taşın toon shader'lı yer tutucu modeli var (bkz. 2.1); gerçek modeller bekleniyor | 3D Artist |
 | Seviye dengesi | Simülasyonla ayarlandı (bkz. 4.2); cihazda doğrulanmalı | Game Designer |
 | Ortak taşlar | GDD v2.0'daki 8 taşın hepsi var (Lavaş, Yeşil Biber, Peynir, Mısır yeni). Menemen'deki yumurta taş değil, yalnızca kazanma katmanında | 3D Artist |
 | Tarifler ve Harita sekmeleri | Alt menüde görünüyor, işlevsiz | Tasarım kararı gerekli |
