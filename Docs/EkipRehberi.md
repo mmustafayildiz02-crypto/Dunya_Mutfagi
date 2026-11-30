@@ -147,6 +147,13 @@ Kurallar:
 - Hedef panelindeki ikonlar `IngredientData.icon` alanından gelir. Boşsa malzeme rengi gösterilir.
 - Yazılar şu an Unity'nin varsayılan `LegacyRuntime` fontuyla. Projeye özel font ya da TextMeshPro'ya geçiş planlanmalı (bilinen açıklar).
 - Panel metinlerinin çoğu (ör. "KAZANDIN!", "HAMLE BİTTİ") bileşenlerin Inspector alanlarında; kod değiştirmeden düzenlenebilir.
+- **Canlandırmalar (juice):** Hepsi koddan yapılır, paket gerektirmez; ayarları Inspector'da.
+  - `UI/ComboText` (`ComboTextUI`): Zincirleme patlamalarda "Güzel!", "Harika!", "Muhteşem!", "Şef İşi!", iki güçlendirici birleşince "Süper Kombo!" yazar. Yazılar, renkler ve süreler bileşende.
+  - `Main Camera` (`CameraShake`): Bıçak, Tencere, Şapka ve birleşimlerde sarsıntı. Ayarlardaki **Titreşim** kapalıysa sarsmaz.
+  - `TopBarUI`: Kalan hamle 5 ve altına inince HAMLE paneli kırmızı nabız atar (`lowMovesThreshold`); her hamlede sayı zıplar. `GoalItemUI`: Hedef sayısı azalınca ikon, hedef bitince tik işareti zıplar.
+  - `PanelPop`: Bileşenin bulunduğu kart her açılışta büyüyerek gelir (Game'deki 4 panel, MainMenu'deki Mağaza ve Ayarlar). Yeni bir panele eklemek için `Card` objesine `PanelPop` ekleyin (`CanvasGroup` kendiliğinden gelir).
+  - `ButtonPress`: Butona basınca küçülüp yaylanarak döner. Yeni butonlara da eklenmeli.
+  - Sahne geçişlerinde kısa kararma `Flow/SceneFader` ile yapılır; sahneye bir şey eklemek gerekmez. Sahne değiştirmek için `SceneManager` yerine `GameFlow`'u kullanın.
 
 ### 3.3 Işık ve post-processing
 - `Game › PostProcess` (Global Volume) → `Rendering/VP_Game.asset`: Gaussian Depth of Field.

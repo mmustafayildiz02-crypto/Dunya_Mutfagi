@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using DunyaMutfagi.Core;
 using DunyaMutfagi.Data;
-using UnityEngine.SceneManagement;
 
 namespace DunyaMutfagi.Flow
 {
@@ -27,7 +26,7 @@ namespace DunyaMutfagi.Flow
             startingBoosters.Clear();
             if (boosters != null) startingBoosters.AddRange(boosters);
             UnityEngine.Time.timeScale = 1f;
-            SceneManager.LoadScene(GameScene);
+            SceneFader.LoadScene(GameScene);
         }
 
         /// <summary>Güçlendiriciler tahtaya konunca çağrılır (tekrar oynamada yeniden verilmez).</summary>
@@ -36,7 +35,7 @@ namespace DunyaMutfagi.Flow
         public static void LoadMainMenu()
         {
             UnityEngine.Time.timeScale = 1f; // pause'dan çıkılmış olabilir
-            SceneManager.LoadScene(MainMenuScene);
+            SceneFader.LoadScene(MainMenuScene);
         }
     }
 }

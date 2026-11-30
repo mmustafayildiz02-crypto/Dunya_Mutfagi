@@ -18,7 +18,21 @@ namespace DunyaMutfagi.UI
         [SerializeField] Button pauseButton;
         [SerializeField] Button settingsButton;
 
+        [Header("Az hamle uyarısı")]
+        [Tooltip("Kalan hamle bu sayıya inince HAMLE paneli kırmızı nabız gibi atar.")]
+        [SerializeField] int lowMovesThreshold = 5;
+        [SerializeField] Color lowMovesColor = new Color(0.9f, 0.25f, 0.2f);
+        [Tooltip("Nabız hızı (atım/sn).")]
+        [SerializeField] float pulseRate = 1.6f;
+        [SerializeField] float pulseScale = 0.08f;
+        [Tooltip("Hamle azaldığında sayının zıplama oranı.")]
+        [SerializeField] float movePunch = 0.3f;
+
         readonly List<GoalItemUI> items = new List<GoalItemUI>();
+        Image movesPanel;
+        Color movesPanelColor;
+        int lastMoves = -1;
+        Coroutine movesPunch;
 
         void OnEnable()
         {
@@ -30,6 +44,12 @@ namespace DunyaMutfagi.UI
         {
             session.Changed -= Refresh;
             session.Restarted -= OnRestarted;
+        }
+
+        void Awake()
+        {
+            movesPanel = movesText.transform.parent.GetComponent<Image>();
+            if (movesPanel != null) movesPanelColor = movesPanel.color;
         }
 
         void Start()
@@ -82,8 +102,34 @@ namespace DunyaMutfagi.UI
 
         void Refresh()
         {
-            movesText.text = session.MovesLeft.ToString();
+            int moves = session.MovesLeft;
+            movesText.text = moves.ToString();
             foreach (var item in items) item.Refresh();
+
+            if (lastMoves >= 0 && moves < lastMoves && isActiveAndEnabled)
+            {
+                if (movesPunch != null) StopCoroutine(movesPunch);
+                movesPunch = StartCoroutine(UiTween.Punch(movesText.transform, Vector3.one, movePunch, 0.3f));
+            }
+            lastMoves = moves;
+        }
+
+        bool LowOnMoves => session.State == LevelState.Playing && session.MovesLeft > 0 && session.MovesLeft <= lowMovesThreshold;
+
+        void Update()
+        {
+            if (movesPanel == null) return;
+            var panel = movesPanel.transform;
+            if (!LowOnMoves)
+            {
+                movesPanel.color = movesPanelColor;
+                panel.localScale = Vector3.one;
+                return;
+            }
+            // 0..1 arası nabız; unscaled: duraklatılınca da görünür kalsın
+            float beat = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * pulseRate * 2f * Mathf.PI);
+            movesPanel.color = Color.Lerp(movesPanelColor, lowMovesColor, 0.45f + 0.55f * beat);
+            panel.localScale = Vector3.one * (1f + pulseScale * beat);
         }
     }
 }

@@ -345,6 +345,7 @@ GameObject:
   - component: {fileID: 55838405}
   - component: {fileID: 55838404}
   - component: {fileID: 55838403}
+  - component: {fileID: 55838407}
   m_Layer: 5
   m_Name: Toggle_vibration
   m_TagString: Untagged
@@ -469,6 +470,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 55838401}
   m_CullTransparentMesh: 1
+--- !u!114 &55838407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 55838401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &57059934
 GameObject:
   m_ObjectHideFlags: 0
@@ -1218,6 +1233,8 @@ GameObject:
   - component: {fileID: 117629789}
   - component: {fileID: 117629788}
   - component: {fileID: 117629787}
+  - component: {fileID: 117629791}
+  - component: {fileID: 117629790}
   m_Layer: 5
   m_Name: Card
   m_TagString: Untagged
@@ -1302,6 +1319,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 117629785}
   m_CullTransparentMesh: 1
+--- !u!114 &117629790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 117629785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26a75c7b8ef48324abbc7f378b5939a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.PanelPop
+  duration: 0.28
+  startScale: 0.75
+--- !u!225 &117629791
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 117629785}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &159247678
 GameObject:
   m_ObjectHideFlags: 0
@@ -1315,6 +1358,7 @@ GameObject:
   - component: {fileID: 159247682}
   - component: {fileID: 159247681}
   - component: {fileID: 159247680}
+  - component: {fileID: 159247684}
   m_Layer: 5
   m_Name: Toggle_music
   m_TagString: Untagged
@@ -1439,6 +1483,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 159247678}
   m_CullTransparentMesh: 1
+--- !u!114 &159247684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159247678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &165901658
 GameObject:
   m_ObjectHideFlags: 0
@@ -2120,7 +2178,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 48
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -2306,6 +2364,7 @@ GameObject:
   - component: {fileID: 355330558}
   - component: {fileID: 355330557}
   - component: {fileID: 355330556}
+  - component: {fileID: 355330559}
   m_Layer: 5
   m_Name: Tab_Shop
   m_TagString: Untagged
@@ -2415,6 +2474,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 355330554}
   m_CullTransparentMesh: 1
+--- !u!114 &355330559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 355330554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &357745989
 GameObject:
   m_ObjectHideFlags: 0
@@ -2428,6 +2501,7 @@ GameObject:
   - component: {fileID: 357745991}
   - component: {fileID: 357745990}
   - component: {fileID: 357745992}
+  - component: {fileID: 357745995}
   m_Layer: 5
   m_Name: ExploreButton
   m_TagString: Untagged
@@ -2552,6 +2626,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 340}
   m_SizeDelta: {x: 620, y: 190}
   m_Pivot: {x: 0.5, y: 0}
+--- !u!114 &357745995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 357745989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &357930390
 GameObject:
   m_ObjectHideFlags: 0
@@ -2788,6 +2876,7 @@ GameObject:
   - component: {fileID: 372281079}
   - component: {fileID: 372281078}
   - component: {fileID: 372281077}
+  - component: {fileID: 372281081}
   m_Layer: 5
   m_Name: Booster_Tencere
   m_TagString: Untagged
@@ -2912,6 +3001,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 372281075}
   m_CullTransparentMesh: 1
+--- !u!114 &372281081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 372281075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &375905667
 GameObject:
   m_ObjectHideFlags: 0
@@ -3150,6 +3253,7 @@ GameObject:
   - component: {fileID: 406367833}
   - component: {fileID: 406367832}
   - component: {fileID: 406367834}
+  - component: {fileID: 406367837}
   m_Layer: 5
   m_Name: BackButton
   m_TagString: Untagged
@@ -3274,6 +3378,20 @@ RectTransform:
   m_AnchoredPosition: {x: 30, y: -30}
   m_SizeDelta: {x: 220, y: 100}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &406367837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406367831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &410641150
 GameObject:
   m_ObjectHideFlags: 0
@@ -3467,6 +3585,7 @@ GameObject:
   - component: {fileID: 419516882}
   - component: {fileID: 419516881}
   - component: {fileID: 419516880}
+  - component: {fileID: 419516884}
   m_Layer: 5
   m_Name: SettingsButton
   m_TagString: Untagged
@@ -3591,6 +3710,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 419516878}
   m_CullTransparentMesh: 1
+--- !u!114 &419516884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 419516878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &446021985
 GameObject:
   m_ObjectHideFlags: 0
@@ -3661,6 +3794,7 @@ GameObject:
   - component: {fileID: 446970142}
   - component: {fileID: 446970141}
   - component: {fileID: 446970146}
+  - component: {fileID: 446970147}
   m_Layer: 5
   m_Name: ListItem_Template
   m_TagString: Untagged
@@ -3820,6 +3954,20 @@ MonoBehaviour:
   lockMark: {fileID: 1523861001}
   arrow: {fileID: 1191305907}
   group: {fileID: 446970142}
+--- !u!114 &446970147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 446970139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &464317009
 GameObject:
   m_ObjectHideFlags: 0
@@ -3833,6 +3981,7 @@ GameObject:
   - component: {fileID: 464317011}
   - component: {fileID: 464317010}
   - component: {fileID: 464317012}
+  - component: {fileID: 464317015}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -3957,6 +4106,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 60}
   m_SizeDelta: {x: 360, y: 110}
   m_Pivot: {x: 0.5, y: 0}
+--- !u!114 &464317015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 464317009}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &482357834
 GameObject:
   m_ObjectHideFlags: 0
@@ -5533,6 +5696,7 @@ GameObject:
   - component: {fileID: 658844978}
   - component: {fileID: 658844977}
   - component: {fileID: 658844979}
+  - component: {fileID: 658844982}
   m_Layer: 5
   m_Name: BackButton
   m_TagString: Untagged
@@ -5657,6 +5821,20 @@ RectTransform:
   m_AnchoredPosition: {x: 30, y: -30}
   m_SizeDelta: {x: 220, y: 100}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &658844982
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 658844976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &717001894
 GameObject:
   m_ObjectHideFlags: 0
@@ -5736,7 +5914,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 48
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -5944,6 +6122,8 @@ GameObject:
   - component: {fileID: 755039880}
   - component: {fileID: 755039879}
   - component: {fileID: 755039878}
+  - component: {fileID: 755039882}
+  - component: {fileID: 755039881}
   m_Layer: 5
   m_Name: Card
   m_TagString: Untagged
@@ -6028,6 +6208,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 755039876}
   m_CullTransparentMesh: 1
+--- !u!114 &755039881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 755039876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26a75c7b8ef48324abbc7f378b5939a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.PanelPop
+  duration: 0.28
+  startScale: 0.75
+--- !u!225 &755039882
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 755039876}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &756121004
 GameObject:
   m_ObjectHideFlags: 0
@@ -6468,6 +6674,7 @@ GameObject:
   - component: {fileID: 790330122}
   - component: {fileID: 790330121}
   - component: {fileID: 790330120}
+  - component: {fileID: 790330123}
   m_Layer: 5
   m_Name: Tab_Recipes
   m_TagString: Untagged
@@ -6577,6 +6784,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 790330118}
   m_CullTransparentMesh: 1
+--- !u!114 &790330123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790330118}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &798170313
 GameObject:
   m_ObjectHideFlags: 0
@@ -7854,7 +8075,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 46
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -8405,6 +8626,7 @@ GameObject:
   - component: {fileID: 1008330818}
   - component: {fileID: 1008330817}
   - component: {fileID: 1008330816}
+  - component: {fileID: 1008330819}
   m_Layer: 5
   m_Name: Tab_Map
   m_TagString: Untagged
@@ -8514,6 +8736,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1008330814}
   m_CullTransparentMesh: 1
+--- !u!114 &1008330819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1008330814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &1063419596
 GameObject:
   m_ObjectHideFlags: 0
@@ -9827,6 +10063,7 @@ GameObject:
   - component: {fileID: 1293126099}
   - component: {fileID: 1293126098}
   - component: {fileID: 1293126097}
+  - component: {fileID: 1293126101}
   m_Layer: 5
   m_Name: "Booster_\u015Eapka"
   m_TagString: Untagged
@@ -9951,6 +10188,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1293126095}
   m_CullTransparentMesh: 1
+--- !u!114 &1293126101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1293126095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &1294773983
 GameObject:
   m_ObjectHideFlags: 0
@@ -10698,6 +10949,7 @@ GameObject:
   - component: {fileID: 1482521538}
   - component: {fileID: 1482521537}
   - component: {fileID: 1482521539}
+  - component: {fileID: 1482521542}
   m_Layer: 5
   m_Name: BackButton
   m_TagString: Untagged
@@ -10822,6 +11074,20 @@ RectTransform:
   m_AnchoredPosition: {x: 30, y: -30}
   m_SizeDelta: {x: 220, y: 100}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &1482521542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1482521536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &1500906911
 GameObject:
   m_ObjectHideFlags: 0
@@ -11302,6 +11568,7 @@ GameObject:
   - component: {fileID: 1541693049}
   - component: {fileID: 1541693048}
   - component: {fileID: 1541693047}
+  - component: {fileID: 1541693051}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -11426,6 +11693,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1541693045}
   m_CullTransparentMesh: 1
+--- !u!114 &1541693051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1541693045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &1555931130
 GameObject:
   m_ObjectHideFlags: 0
@@ -11703,6 +11984,7 @@ GameObject:
   - component: {fileID: 1588039505}
   - component: {fileID: 1588039507}
   - component: {fileID: 1588039504}
+  - component: {fileID: 1588039508}
   m_Layer: 5
   m_Name: RefillButton
   m_TagString: Untagged
@@ -11827,6 +12109,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1588039508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1588039502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &1591459150
 GameObject:
   m_ObjectHideFlags: 0
@@ -12348,6 +12644,7 @@ GameObject:
   - component: {fileID: 1655681176}
   - component: {fileID: 1655681175}
   - component: {fileID: 1655681174}
+  - component: {fileID: 1655681178}
   m_Layer: 5
   m_Name: "Booster_B\u0131\xE7ak"
   m_TagString: Untagged
@@ -12472,6 +12769,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1655681172}
   m_CullTransparentMesh: 1
+--- !u!114 &1655681178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1655681172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &1655685862
 GameObject:
   m_ObjectHideFlags: 0
@@ -12574,6 +12885,7 @@ GameObject:
   - component: {fileID: 1665798236}
   - component: {fileID: 1665798235}
   - component: {fileID: 1665798234}
+  - component: {fileID: 1665798237}
   m_Layer: 5
   m_Name: Tab_Globe
   m_TagString: Untagged
@@ -12683,6 +12995,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1665798232}
   m_CullTransparentMesh: 1
+--- !u!114 &1665798237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1665798232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &1675979812
 GameObject:
   m_ObjectHideFlags: 0
@@ -13733,7 +14059,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 84
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -13816,6 +14142,7 @@ GameObject:
   - component: {fileID: 1794177250}
   - component: {fileID: 1794177249}
   - component: {fileID: 1794177248}
+  - component: {fileID: 1794177252}
   m_Layer: 5
   m_Name: Toggle_sfx
   m_TagString: Untagged
@@ -13940,6 +14267,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1794177246}
   m_CullTransparentMesh: 1
+--- !u!114 &1794177252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1794177246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &1795888752
 GameObject:
   m_ObjectHideFlags: 0
@@ -14986,7 +15327,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 48
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -15329,6 +15670,7 @@ GameObject:
   - component: {fileID: 2060743818}
   - component: {fileID: 2060743820}
   - component: {fileID: 2060743817}
+  - component: {fileID: 2060743821}
   m_Layer: 5
   m_Name: PlayButton
   m_TagString: Untagged
@@ -15453,6 +15795,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2060743821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2060743815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8f3dcbd46668a44b85613e4350ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.UI.ButtonPress
+  pressedScale: 0.9
+  speed: 18
 --- !u!1 &2073456360
 GameObject:
   m_ObjectHideFlags: 0
