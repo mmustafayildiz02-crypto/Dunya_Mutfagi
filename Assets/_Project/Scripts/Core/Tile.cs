@@ -19,7 +19,7 @@ namespace DunyaMutfagi.Core
 
         Transform visual;
 
-        public void Init(IngredientData ingredient, int type, Vector2Int gridPos)
+        public void Init(IngredientData ingredient, int type, Vector2Int gridPos, Material shadowMaterial = null)
         {
             Ingredient = ingredient;
             Type = type;
@@ -46,7 +46,13 @@ namespace DunyaMutfagi.Core
                 cube.transform.SetParent(visual, false);
             }
             visual.name = "Visual";
+
+            if (shadowMaterial != null)
+                BlobShadow.Create(visual, shadowMaterial, SurfaceZ, new Vector2(0.06f, -0.12f), 1.05f);
         }
+
+        /// <summary>Taşın arka yüzü = tahta yüzeyi (yer tutucu küp derinliği 0.4).</summary>
+        public const float SurfaceZ = 0.2f;
 
         /// <summary>Yumuşak (ease-out) hareket; takas için.</summary>
         public IEnumerator MoveTo(Vector3 localTarget, float duration)

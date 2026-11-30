@@ -17,6 +17,8 @@ namespace DunyaMutfagi.Core
         [SerializeField] LevelData level;
         [SerializeField] Camera inputCamera;
         [SerializeField] float cellSize = 1f;
+        [Tooltip("Taşların altındaki blob gölge materyali (boşsa gölge yok).")]
+        [SerializeField] Material shadowMaterial;
 
         [Header("Animasyon")]
         [SerializeField] float swapDuration = 0.15f;
@@ -86,7 +88,7 @@ namespace DunyaMutfagi.Core
             go.transform.SetParent(transform, false);
             go.transform.localPosition = localPosition;
             var tile = go.AddComponent<Tile>();
-            tile.Init(level.ingredients[type], type, gridPos);
+            tile.Init(level.ingredients[type], type, gridPos, shadowMaterial);
             tiles[gridPos.x, gridPos.y] = tile;
             return tile;
         }
