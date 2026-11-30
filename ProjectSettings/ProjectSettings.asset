@@ -875,7 +875,13 @@ PlayerSettings:
   XboxOneXTitleMemory: 8
   XboxOneOverrideIdentityName: 
   XboxOneOverrideIdentityPublisher: 
-  cloudServicesEnabled: {}
+  cloudServicesEnabled:
+    Build: 0
+    Game Performance: 0
+    Legacy Analytics: 0
+    Purchasing: 0
+    UDP: 0
+    Unity Ads: 0
   luminIcon:
     m_Name: 
     m_ModelFolderPath: 
@@ -898,10 +904,10 @@ PlayerSettings:
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
   enableDirectStorage: 0
-  cloudProjectId: 0c6f04e9-23ec-4a50-8fc5-8bb72a210b1d
+  cloudProjectId: cb4e8f17-1847-40e0-b14e-7cfed45020d8
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: "D\xFCnya_Mutfa\u011F\u0131 2026-11-30_10-18-00"
+  projectName: "D\xFCnya_Mutfa\u011F\u0131 (2)"
   organizationId: mmustafay
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
