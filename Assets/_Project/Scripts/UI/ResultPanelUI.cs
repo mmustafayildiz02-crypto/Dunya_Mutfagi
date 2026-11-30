@@ -12,6 +12,10 @@ namespace DunyaMutfagi.UI
         [SerializeField] Text titleText;
         [SerializeField] Text subtitleText;
         [SerializeField] Button retryButton;
+        [Tooltip("Ana menüye dönüş (boş bırakılabilir).")]
+        [SerializeField] Button menuButton;
+        [Tooltip("Kazanınca panel, tabak ve şef sevinci görünsün diye bu kadar geç açılır (sn).")]
+        [SerializeField] float winDelay = 1.8f;
 
         [Header("Metinler")]
         [SerializeField] string winTitle = "KAZANDIN!";
@@ -23,12 +27,29 @@ namespace DunyaMutfagi.UI
         {
             root.SetActive(false);
             retryButton.onClick.AddListener(session.Restart);
+            if (menuButton != null) menuButton.onClick.AddListener(Flow.GameFlow.LoadMainMenu);
         }
 
         void OnEnable() => session.StateChanged += OnStateChanged;
         void OnDisable() => session.StateChanged -= OnStateChanged;
 
         void OnStateChanged(LevelState state)
+        {
+            StopAllCoroutines();
+            if (state == LevelState.Won && winDelay > 0f)
+                StartCoroutine(ShowAfter(state, winDelay));
+            else
+                Show(state);
+        }
+
+        System.Collections.IEnumerator ShowAfter(LevelState state, float delay)
+        {
+            root.SetActive(false);
+            yield return new WaitForSeconds(delay);
+            Show(state);
+        }
+
+        void Show(LevelState state)
         {
             root.SetActive(state != LevelState.Playing);
             if (state == LevelState.Won)

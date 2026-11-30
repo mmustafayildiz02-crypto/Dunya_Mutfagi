@@ -131,18 +131,27 @@ namespace DunyaMutfagi.Core
             transform.localPosition = localTarget;
         }
 
-        /// <summary>Hızlanarak düşme + yere değince küçük squash.</summary>
-        public IEnumerator FallTo(Vector3 localTarget, float speed)
+        /// <summary>
+        /// Hızlanarak düşme + yere değince küçük squash. revealBelowY verilirse taş, bu yerel
+        /// yüksekliğin altına inene kadar görünmez; çizgiyi geçerken büyüyerek belirir
+        /// (tahtanın üstünden doğan taşlar tahta dışında görünmesin).
+        /// </summary>
+        public IEnumerator FallTo(Vector3 localTarget, float speed, float revealBelowY = float.PositiveInfinity)
         {
+            const float revealDistance = 0.6f;
             Vector3 start = transform.localPosition;
             float duration = Mathf.Max(0.05f, Vector3.Distance(start, localTarget) / speed);
+            bool masked = !float.IsPositiveInfinity(revealBelowY);
             for (float t = 0; t < duration; t += Time.deltaTime)
             {
                 float k = t / duration;
                 transform.localPosition = Vector3.LerpUnclamped(start, localTarget, k * k);
+                if (masked)
+                    visual.localScale = Vector3.one * Mathf.Clamp01((revealBelowY - transform.localPosition.y + 0.5f) / revealDistance);
                 yield return null;
             }
             transform.localPosition = localTarget;
+            visual.localScale = Vector3.one;
             yield return Squash(new Vector3(1.12f, 0.82f, 1.12f), 0.1f);
         }
 

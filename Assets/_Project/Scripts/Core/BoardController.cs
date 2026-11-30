@@ -36,6 +36,12 @@ namespace DunyaMutfagi.Core
         /// <summary>Taşlar patlatılıp toplandığında (malzeme, adet). Hedef sistemi (Adım 6) bunu dinleyecek.</summary>
         public event Action<IngredientData, int> IngredientsCollected;
 
+        /// <summary>
+        /// Tek bir taş patlatıldığında (malzeme, dünya konumu, patlama gecikmesi).
+        /// Tabağa uçan parçalar (Adım 7) bunu dinler. Şapka için malzeme null'dır.
+        /// </summary>
+        public event Action<IngredientData, Vector3, float> TileCollected;
+
         /// <summary>Geçerli bir takas yapıldığında (hamle harcandı).</summary>
         public event Action MoveUsed;
 
@@ -48,7 +54,8 @@ namespace DunyaMutfagi.Core
         /// <summary>Tüm zincirleme patlamalar bitip tahta durulduğunda.</summary>
         public event Action BoardSettled;
 
-        public LevelData Level => level;
+        /// <summary>Ana menüde seçilen seviye; yoksa Inspector'daki seviye.</summary>
+        public LevelData Level => Flow.GameFlow.SelectedLevel != null ? Flow.GameFlow.SelectedLevel : level;
         public Board Board { get; private set; }
         public bool IsBusy { get; private set; }
         public bool InputEnabled { get; set; } = true;
@@ -58,12 +65,12 @@ namespace DunyaMutfagi.Core
         Vector2Int? dragStart;
         Vector2 dragStartScreen;
 
-        int TypeCount => level.ingredients.Count;
+        int TypeCount => Level.ingredients.Count;
 
         void Start()
         {
             if (inputCamera == null) inputCamera = Camera.main;
-            if (level == null || level.ingredients.Count < 3)
+            if (Level == null || Level.ingredients.Count < 3)
             {
                 Debug.LogError("BoardController: LevelData atanmamış ya da 3'ten az malzeme içeriyor.", this);
                 enabled = false;
@@ -77,8 +84,8 @@ namespace DunyaMutfagi.Core
 
         void BuildBoard()
         {
-            Board = new Board(level.width, level.height);
-            tiles = new Tile[level.width, level.height];
+            Board = new Board(Level.width, Level.height);
+            tiles = new Tile[Level.width, Level.height];
             do { Board.FillWithoutMatches(TypeCount, rng); } while (!Board.HasPossibleMove());
 
             foreach (var p in Board.AllCells())
@@ -108,7 +115,7 @@ namespace DunyaMutfagi.Core
             go.transform.SetParent(transform, false);
             go.transform.localPosition = localPosition;
             var tile = go.AddComponent<Tile>();
-            var ingredient = type >= 0 ? level.ingredients[type] : null;
+            var ingredient = type >= 0 ? Level.ingredients[type] : null;
             tile.Init(ingredient, type, Board.GetSpecial(gridPos), gridPos, shadowMaterial);
             tiles[gridPos.x, gridPos.y] = tile;
             return tile;
@@ -365,6 +372,7 @@ namespace DunyaMutfagi.Core
                     counts[tile.Ingredient] = n + 1;
                 }
                 float delay = blastCenter.HasValue ? Vector2Int.Distance(c, blastCenter.Value) * blastDelayPerCell : 0f;
+                TileCollected?.Invoke(tile.Ingredient, tile.transform.position, delay);
                 pops.Add(tile.Pop(popDuration, delay));
                 tiles[c.x, c.y] = null;
                 Board.ClearCell(c);
@@ -405,11 +413,13 @@ namespace DunyaMutfagi.Core
             foreach (var c in Board.AllCells())
                 if (Board[c] == Board.Empty) emptiesPerColumn[c.x]++;
 
+            // Tahtanın üst kenarı: yeni taşlar bu çizgiyi geçene kadar görünmez
+            float topEdge = GridToLocal(new Vector2Int(0, Board.Height - 1)).y + cellSize * 0.5f;
             foreach (var p in Board.Refill(TypeCount, rng))
             {
                 var spawnAt = GridToLocal(new Vector2Int(p.x, p.y + emptiesPerColumn[p.x]));
                 var tile = SpawnTile(p, spawnAt);
-                falls.Add(tile.FallTo(GridToLocal(p), fallSpeed));
+                falls.Add(tile.FallTo(GridToLocal(p), fallSpeed, topEdge));
             }
             yield return WaitAll(falls);
         }

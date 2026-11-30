@@ -21,6 +21,13 @@ namespace DunyaMutfagi.Data
         public string country;
         public string dishName;
 
+        [Tooltip("Üst ekranda şefin tabağında aşamalı dolacak yemek.")]
+        public DishData dish;
+
+        [Header("Bilgi Kartı")]
+        [TextArea(3, 8)] public string history;
+        public List<string> keyIngredients = new List<string>();
+
         [Header("Izgara")]
         [Min(3)] public int width = 8;
         [Min(3)] public int height = 8;
