@@ -1,0 +1,232 @@
+# Dünya Mutfağı Match-3: Ekip Rehberi
+
+Bu rehber, Dikey Kesit'in (3D Küre + Türkiye/Mantı) mevcut halini ve her ekip üyesinin kendi işini projeye nasıl bağlayacağını anlatır. Tasarımın kaynağı GDD v2.0'dır (repo kökündeki PDF).
+
+> **Kısaca:** Kod tarafı hazır, görsel ve ses tarafı yer tutucu. Gerçek içerik çoğunlukla **Inspector'dan, kod yazmadan** takılır: model prefab'ları, efekt prefab'ları, ses klipleri ve denge değerleri.
+
+---
+
+## 1. Genel bakış
+
+### Sahneler ve akış
+
+| Sahne | Build sırası | İçerik |
+|---|---|---|
+| `Assets/_Project/Scenes/MainMenu.unity` | 0 | 3D küre, kıta → ülke (pasaport) → yemek → Bilgi Kartı → OYNA, mağaza, ayarlar |
+| `Assets/_Project/Scenes/Game.unity` | 1 | Şef + aşamalı tabak (üst), 8×8 kesme tahtası (alt), üst bar, paneller |
+
+Akış: `MainMenu` → (OYNA) → `Game` → (sonuç paneli MENÜ veya Pause → ANA MENÜ) → `MainMenu`.
+`Game` sahnesi doğrudan açılırsa, `Board` objesindeki Inspector seviyesiyle (Mantı) oynanır.
+
+### Klasör yapısı
+
+```
+Assets/_Project/
+  Scenes/            MainMenu, Game
+  Scripts/           Oyun kodu (DunyaMutfagi.asmdef)
+    Core/            Board, eşleşme, güçlendiriciler, taşlar, ipucu (saf mantık + görsel)
+    Data/            ScriptableObject tanımları (Ingredient, Level, Dish, World, Economy, Audio, Vfx)
+    Gameplay/        Seviye oturumu, pause, ipucu, eğitim
+    Kitchen/         Şef, tabak, tabağa uçan parçalar
+    Menu/            Küre, ana menü arayüzü, mağaza
+    UI/              Oyun içi arayüz, safe area, pause/ayarlar
+    Audio/ Vfx/      Ses ve efekt yöneticileri
+    Economy/ Save/   Altın, can, ilerleme ve JSON kayıt
+    Flow/            Sahne geçişleri
+    Editor/          Editör menüsü (DunyaMutfagi.Editor.asmdef)
+  ScriptableObjects/ Ingredients/, Levels/, Dishes/, World.asset
+  Resources/         EconomyConfig, AudioLibrary, VfxLibrary  (kodun yüklediği global ayarlar)
+  Prefabs/           Dishes/ (tabak katmanları), Vfx/ (yer tutucu efektler)
+  Materials/         Placeholders/ (yer tutucu materyaller), tahta, gölge, gökyüzü
+  Rendering/         VP_Game.asset (Depth of Field)
+  Tests/EditMode/    Birim testleri (DunyaMutfagi.Tests.asmdef)
+```
+
+### Kim neyi değiştirir?
+
+| Ne | Nerede | Kim |
+|---|---|---|
+| 3D modeller | `IngredientData.modelPrefab`, `DishData` katmanları, sahnedeki yer tutucular | 3D Artist |
+| Efektler, UI görselleri, ışık | `Resources/VfxLibrary`, sahnedeki UI objeleri, `Rendering/VP_Game` | UI/Tech Artist |
+| Denge, seviyeler, metinler, sesler | `LevelData`, `World.asset`, `Resources/EconomyConfig`, `Resources/AudioLibrary` | Game Designer |
+| Kod | `Scripts/` | Programcı |
+
+---
+
+## 2. 3D Artist
+
+Genel kurallar (GDD 2 ve 8):
+- Stil chunky, parlak, yarı çizgi film. Mümkün olduğunca ortak bir renk paleti ya da doku atlası kullanın (draw call sayısı düşük kalsın).
+- Ölçek: **1 Unity birimi = 1 tahta hücresi.**
+- Kamera tahtaya **−Z tarafından** bakar. Modelin ön yüzü kameraya, yani −Z'ye dönük olmalı. FBX'te ön yüz +Z ise prefab'da Y ekseninde 180° döndürün.
+
+### 2.1 Malzeme taşları (Hamur, Kıyma, Yoğurt, Salça…)
+- Model **1×1×1 kutuya sığmalı**, pivot **geometrik merkezde** olmalı (GDD 8.B). Tahta hücreleri 1 birim; taşlar arasında boşluk kalsın diye ~0,8 genişlik iyi durur.
+- Taşın arka yüzü tahta yüzeyine dayanır: yerel **z = +0,2** (`Tile.SurfaceZ`). Derinliği ~0,4 olan bir model tam oturur.
+- **Bağlama:** `ScriptableObjects/Ingredients/Ingredient_*.asset` dosyasındaki `modelPrefab` alanına prefab'ı sürükleyin. Doluysa renkli küp yerine model kullanılır. Gölge, patlama ve düşme animasyonları kendiliğinden uygulanır.
+- `placeholderColor` alanı, model yokken küpün rengi olarak ve **taş patlama efektinin rengi** olarak kullanılır. Model gelince de malzemeye uygun bir renk bırakın.
+
+### 2.2 Güçlendiriciler (Bıçak, Tencere, Şapka)
+- Şu an `Core/Tile.cs` içinde (`BuildKnife`, `BuildPot`, `BuildHat`) ilkel şekillerle çiziliyorlar.
+- **Model gelince programcı bunlar için de bir prefab yuvası açacak**; aşağıdaki "Bilinen açıklar" bölümüne bakın. Ölçü ve pivot kuralları malzeme taşlarıyla aynı.
+- Bıçak **yatay** modellenmeli (yerel X ekseni boyunca). Dikey bıçak için kod 90° döndürür.
+- Bıçak ve Tencere hangi malzemeyle eşleşeceğini göstermeli. Şu an tabanları malzeme renginde; modelde de malzeme rengi okunabilmeli.
+
+### 2.3 Aşamalı bitmiş yemekler (üst ekran tabağı)
+- GDD 8.D'ye göre her yemek **3 ayrı prefab katmanı** olarak teslim edilir. Örnek: `Prefabs/Dishes/Manti_Layer1_Pieces`, `_Layer2_Yogurt`, `_Layer3_SauceMint`.
+- Katmanın pivotu **tabağın üst yüzeyinin merkezinde** olmalı. Yerel **+Y**, tabak yüzeyinden yukarıyı gösterir. Kullanılabilir yarıçap ~1,3 birim.
+- `ScriptableObjects/Dishes/Dish_*.asset` dosyasında her katmanın **dolma şekli** seçilir:
+  - `CountUp`: Prefab'ın **çocukları birer birer** belirir (ör. 20 mantı tanesi = 20 çocuk). Belirme sırası, Hierarchy'deki çocuk sırasıdır; alttan üste dizin.
+  - `Grow`: Katmanın tamamı 0'dan tam boyuta büyür (ör. yoğurt).
+  - `OnWin`: Seviye kazanılınca yerleşir (ör. salça + nane). Buhar efekti de bu anda başlar.
+- Porselen tabağın kendisi şu an sahnede: `Game › Kitchen/Chef/Body/Plate` (`Plate_Base`, `Plate_Rim`). Ortak tabak modeli gelince bu iki obje değiştirilir; `LayerRoot`, `FlyTarget` ve `Steam` aynı yerde kalmalı.
+
+### 2.4 Şef
+- Yer tutucu: `Game › Kitchen/Chef/Body`, ilkel şekillerden oluşuyor. Tabak `Body`'nin çocuğu, yani şefle birlikte hareket ediyor.
+- `ChefView` şu an `Body`'ye kodla nefes alma ve zıplama uyguluyor. **Rig'li model ve Animator gelince** "Idle" ve "Sevinç" animasyonları kullanılacak; programcı `ChefView`'ı Animator tetiklemesine çevirecek.
+- Bel üstü modellenecek (GDD 8.A). Kamera şefi yaklaşık göğüs hizasından görür. Kompozisyon için `KitchenAnchor` grubu ekranın %74 yüksekliğine yerleşir.
+
+### 2.5 Ana menü küresi
+- Yer tutucu: `MainMenu › Globe/GlobeBody`. Okyanus küresinin yarıçapı **1,7**.
+- Kıtalar `GlobeBody/Continents/Continent_<Ad>` gruplarında durur ve her grupta bir `ContinentView` bileşeni vardır. Gerçek modelde **kıtalar ayrı mesh ya da materyal** olmalı (GDD 8.A), her kıta kendi grubunun altına konmalı.
+- Kıta materyalinde **Emission açık** olmalı ve emission rengi tam siyah olmamalı (ör. 0,004). Aksi halde URP emission'ı kapatır ve odaktaki kıtanın parlaması görünmez.
+- Minyatür simgeler (`CountryPins/MiniDish_*`, `Landmark_Eyfel`, `Landmark_Piramit`) ve bulutlar (`Globe/Clouds`) da yer tutucu; yerlerine modeller konur.
+- Kıta merkezleri ve ülke konumları `World.asset` içinde enlem/boylam olarak tutulur.
+
+### 2.6 Diğer
+- Kesme tahtası: `Game › Board/CuttingBoard` (8,6 × 8,6 birim, 12° geriye yatık). Saplı model gelince bu obje değiştirilir; ızgara yatağı 8×8 hücre, merkez `Board` objesinin konumu.
+- Restoran arka planı: `Game › Kitchen/Background`. Depth of Field ile bulanıklaşır; detay seviyesi düşük tutulabilir.
+
+---
+
+## 3. UI / Tech Artist
+
+### 3.1 Efektler: `Resources/VfxLibrary`
+`VfxSpawner` (`Game › VFX`) oyun olaylarına göre efektleri doğru yerde çıkarır ve havuzda tekrar kullanır. Her yuvada prefab, süre (`lifetime`), `tintWithIngredient` ve `prewarm` ayarları var.
+
+| Yuva | Ne zaman | Notlar |
+|---|---|---|
+| `TilePop` | Her taş patlayınca | `tintWithIngredient` açıksa partiküllerin başlangıç rengi malzeme rengine boyanır. Bir hamlede onlarca kez çalışır, hafif tutun (`prewarm` 24). |
+| `KnifeSlash` | Bıçak tetiklenince | **Yatay** hazırlayın (yerel X boyunca, tahta genişliği ~8,2 birim). Dikeyde kod döndürür. |
+| `PotBurst` | Tencere tetiklenince | Etki alanı 3×3 hücre (~1,5 birim yarıçap). Buhar ve patlama dalgası. |
+| `HatVortex` | Şapka tetiklenince | Işık girdabı; tahta geneline yayılabilir. |
+| `Combo` | İki güçlendirici birleşince | Birleşme hücresinde çıkar. |
+| `SpecialCreated` | Yeni güçlendirici oluşunca | Küçük parlama. |
+| `WinConfetti` | Seviye kazanılınca | Tabağın konumunda çıkar. |
+
+Kurallar:
+- Efektler taşların içinde kalmasın diye kameraya doğru 0,5 birim öne alınır (`towardsCamera`).
+- Prefab **kendini yok etmemeli** (Stop Action: None). `lifetime` dolunca havuza döner, bir sonraki kullanımda baştan oynatılır.
+- Mevcut `Prefabs/Vfx/VFX_*` dosyaları yalnızca yer tutucu; serbestçe değiştirin.
+- Tabağın buharı ayrıca `Kitchen/Chef/Body/Plate/Steam` partikülüdür.
+
+### 3.2 Arayüz
+- Canvas'lar 1080×1920 referans çözünürlükte, ekran genişliğine göre ölçekleniyor (Match = 0).
+- **Safe area:** Çentikten etkilenebilecek her şey (üst bar, alt menü, paneller) `UI/SafeArea` objesinin içinde durmalı. Karartma katmanları (`Overlay`) tam ekran kalır.
+- Butonlar şu an Unity'nin yerleşik `UISprite`'ını ve düz renkleri kullanıyor. Görseller doğrudan sahnedeki Image bileşenlerinde değiştirilir; kod sadece metinleri ve aktif/pasif durumunu yönetir.
+- Önemli objeler:
+  - **Game:** `UI/SafeArea/TopBar` (PauseButton, MovesPanel, GoalsPanel, SettingsButton), `ExtraMovesPanel`, `ResultPanel`, `PausePanel`, `SettingsPanel`, `TutorialOverlay` (`Hand` = el işareti yer tutucusu).
+  - **MainMenu:** `UI/SafeArea/TopBar`, `HomePanel` (KEŞFET), `BottomNav`, `CountryPanel` (pasaport), `DishPanel`, `InfoPanel`, ayrıca `ShopPanel` ve `SettingsPanel`.
+- Hedef panelindeki ikonlar `IngredientData.icon` alanından gelir. Boşsa malzeme rengi gösterilir.
+- Yazılar şu an Unity'nin varsayılan `LegacyRuntime` fontuyla. Projeye özel font ya da TextMeshPro'ya geçiş planlanmalı (bilinen açıklar).
+- Panel metinlerinin çoğu (ör. "KAZANDIN!", "HAMLE BİTTİ") bileşenlerin Inspector alanlarında; kod değiştirmeden düzenlenebilir.
+
+### 3.3 Işık ve post-processing
+- `Game › PostProcess` (Global Volume) → `Rendering/VP_Game.asset`: Gaussian Depth of Field.
+  - Başlangıç ~29,9, bitiş ~34,4 birim (kameraya uzaklık). Tahta ve şef keskin, arka duvar bulanık.
+  - Kamera konumu `BoardCameraFitter` ile ekran oranına göre değişir. Kamera ayarları değişirse bu iki değeri de güncelleyin.
+- Post-processing açıkken projenin varsayılan Volume profili (`Assets/Settings/DefaultVolumeProfile`) de devreye giriyor ve renkleri bir miktar solduruyor. Renk ayarı bu profilden yapılabilir.
+- Gaussian DoF'un mobilde maliyeti var. Performans sorunu olursa önceden bulanıklaştırılmış bir arka plan görseli daha ucuz bir alternatif.
+- Yer tutucu materyaller `Materials/Placeholders/` altında. Gerçek modeller kendi materyalleri ya da atlasıyla gelir.
+
+---
+
+## 4. Game Designer
+
+### 4.1 Yeni seviye (yemek) ekleme
+1. **Malzemeler:** Gerekirse yeni `IngredientData` oluşturun (`Create › Dunya Mutfagi › Ingredient`). GDD 8.B'deki ortak taşları paylaşın.
+2. **Yemek:** `Create › Dunya Mutfagi › Dish` ile bir yemek dosyası açın ve 3 katmanı ekleyin (bkz. 2.3). `drivenBy`, o katmanı dolduran hedef malzemedir.
+3. **Seviye:** `Create › Dunya Mutfagi › Level` ile bir seviye dosyası açın.
+   - `id`: **kalıcı ve benzersiz** olmalı (ör. `TR_Lahmacun`). Kayıt bu kimlikle tutulur; yayından sonra değiştirmeyin.
+   - `ingredients`: tahtaya düşecek malzemeler, **en az 3**.
+   - `width`/`height`: şimdilik 8×8. `moves` ve `goals` ile hedefleri ayarlayın.
+   - `dish`: 2. adımdaki yemek dosyası.
+   - `history` ve `keyIngredients`: Bilgi Kartı metinleri.
+4. **Dünyaya ekle:** `ScriptableObjects/World.asset` dosyasında ilgili ülkenin yemek satırının `level` alanına seviyeyi verin. `level` boş olan yemekler "Yakında" görünür.
+   - **Açılma sırası:** Bir ülkenin ilk yemeği hep açıktır; sonrakiler, bir öncekinin kazanılmasıyla açılır. Listedeki sıra önemlidir.
+5. Seviyeyi denemek için `Game` sahnesindeki `Board` objesinin `level` alanına geçici olarak verip doğrudan Play'e basabilirsiniz.
+
+### 4.2 Ekonomi: `Resources/EconomyConfig`
+
+| Alan | Varsayılan | Anlamı |
+|---|---|---|
+| `startingCoins` | 200 | İlk açılışta verilen altın |
+| `winBaseReward` / `rewardPerMoveLeft` | 50 / 10 | Kazanınca: taban + kalan hamle başına altın |
+| `maxHearts` / `heartRefillMinutes` | 5 / 20 | Can üst sınırı ve 1 canın dolma süresi |
+| `heartRefillPrice` | 150 | Mağazada canları doldurma fiyatı |
+| `extraMovesAmount` / `extraMovesPrice` | 5 / 100 | Hamle bitince teklif edilen ek hamle |
+| `knifeBoosterPrice` / `potBoosterPrice` / `hatBoosterPrice` | 50 / 75 / 120 | Başlangıç güçlendiricileri |
+
+Kurallar (kodda sabit):
+- Kaybedince 1 can gider.
+- Seviye ortasında **en az bir hamle yapıldıktan sonra** yeniden başlamak ya da menüye dönmek de 1 can götürür.
+- Kazanınca kalan hamleler Bıçak ya da Tencereye dönüşüp patlar (GDD 6).
+
+> **Not:** Otomatik testte, hedef malzemeyi tercih eden basit bir oyuncu Mantı seviyesini 25 hamlenin 6'sında kazandı. Hamle ve hedef dengesinin gözden geçirilmesi önerilir.
+
+### 4.3 Sesler: `Resources/AudioLibrary`
+Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada birden fazla klip, ses seviyesi ve perde sapması ayarlanabilir.
+
+- **Müzik:** `Menu`, `Game`.
+- **Efektler:** `Swap`, `InvalidSwap`, `Match`, `Knife`, `Pot`, `Hat`, `Combo`, `SpecialCreated`, `CollectArrive`, `Win`, `Lose`, `OutOfMoves`, `Coin`, `Button`.
+- `Match` zincirleme patlamalarda her adımda biraz daha tiz çalar. Kısa ve tonlu bir klip seçin, `pitchVariance` değeri 0 kalsın.
+- Bütün butonlara tıklama sesi otomatik eklenir.
+
+### 4.4 Diğer metinler
+- Eğitim metinleri: `Game › GameSystems › TutorialController`.
+- Panel metinleri: ilgili panelin bileşeninde (`ResultPanelUI`, `ExtraMovesPanelUI`, `PausePanelUI`, `ShopPanelUI`…).
+- Kıta ve ülke adları, bayrak renkleri: `World.asset`.
+
+---
+
+## 5. Programcı notları
+
+### 5.1 Mimari
+- **`Board`** (saf C#): Hücre tipleri ve güçlendiriciler; düşme, doldurma ve takas geçerliliği. Görselden bağımsız, birim testli.
+- **`MatchFinder` / `SpecialResolver` / `HintFinder`** (saf C#): Eşleşmeler, güçlendirici şekilleri, etki alanları, kombolar, zincirleme tetikleme, ipucu.
+- **`BoardController`**: Girdi, animasyon ve zincirleme akış. Olayları:
+  - `SwapStarted`, `SwapRejected`, `MoveUsed`
+  - `CellsCleared(step)`, `TileCollected(ingredient, pos, delay)`, `IngredientsCollected`
+  - `SpecialCreated`, `SpecialActivated`, `ComboTriggered(cell)`
+  - `BoardSettled`
+- **`LevelSession`**: Hamle ve hedefler; `Playing / OutOfMoves / Won / Lost` durumları. Olayları: `Changed`, `StateChanged`, `Restarted`, `ResultReady`. Karar, tahta tamamen durulunca verilir.
+- **Dinleyiciler:** Arayüz, tabak, şef, ses (`GameAudio`), efekt (`VfxSpawner`), ipucu ve eğitim yalnızca bu olayları dinler. `BoardController` hiçbirini tanımaz.
+- **`PlayerProgress`** (static): Altın, can (gerçek zamanlı), tamamlanan tarifler, ayarlar. Her değişiklik `SaveSystem` ile JSON'a yazılır.
+- **`GameFlow`**: Sahne geçişleri; seçilen seviye ve başlangıç güçlendiricilerini taşır.
+- **`AudioManager`**: Oyun açılınca kendiliğinden oluşur (`RuntimeInitializeOnLoadMethod`), sahneler arası kalıcıdır.
+
+### 5.2 Araçlar
+- **Testler:** `Window › General › Test Runner › EditMode`. Şu an 29 test var.
+  - Testler gerçek kayda ve saate dokunmaz. Bunun için `PlayerProgress.Clock` / `ConfigOverride` / `ResetForTests` ve `SaveSystem.DirectoryOverride` kancaları var; bunlar `internal`'dır ve yalnızca `DunyaMutfagi.Tests` erişebilir.
+- **Editör menüsü:** `Dunya Mutfagi › Kaydı Sil` ve `Dunya Mutfagi › Kayıt Klasörünü Aç`.
+- **Kayıt dosyası:** `Application.persistentDataPath/save.json`. Windows'ta: `%USERPROFILE%\AppData\LocalLow\<Şirket>\Dünya_Mutfağı\`.
+- **Assembly'ler:** `DunyaMutfagi` (oyun; Input System + uGUI'ye bağlı), `DunyaMutfagi.Editor`, `DunyaMutfagi.Tests`. Yeni kod `Scripts/` altına konur. Editör kodu `Scripts/Editor/` altına konmalı; asmdef olduğu için klasör adı tek başına yetmez.
+- **Çentik testi:** Editörde `SafeAreaFitter.EditorOverride` ile sahte bir güvenli alan verilebilir. Asıl test Device Simulator ya da cihazda yapılmalı.
+
+---
+
+## 6. Bilinen açıklar ve yapılacaklar
+
+| Konu | Durum | Kim |
+|---|---|---|
+| Güçlendiriciler için model prefab yuvası | Şu an kodla çiziliyor; model gelince `Tile`'a yuva eklenecek | Programcı + 3D Artist |
+| Şef Animator entegrasyonu | `ChefView` kodla animasyon yapıyor | Programcı + 3D Artist |
+| Ses klipleri | `AudioLibrary` yuvaları boş | Game Designer |
+| Gerçek efektler | `VfxLibrary`'de yer tutucular var | Tech Artist |
+| Font / TextMeshPro | Varsayılan font kullanılıyor | UI Artist + Programcı |
+| Diğer 8 MVP yemeği | `World.asset`'te listede ama `LevelData` yok ("Yakında") | Game Designer + 3D Artist |
+| Seviye dengesi | Mantı kolay olabilir (bkz. 4.2) | Game Designer |
+| Tarifler ve Harita sekmeleri | Alt menüde görünüyor, işlevsiz | Tasarım kararı gerekli |
+| Şirket adı / paket kimliği | Player Settings'te hâlâ `DefaultCompany`; değişince kayıt yolu da değişir | Ekip kararı |
+| Android build ayarları | IL2CPP/ARM64, hedef FPS, kalite ayarları yapılmadı | Programcı |
+| Gerçek parayla satın alma (IAP) ve dil desteği | Kapsam dışı; metinler yalnızca Türkçe | Sonraki aşama |
