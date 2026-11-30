@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d96131ecf219746bf4778fa9c8b462, type: 3}
+  m_Name: Level_TR_Manti
+  m_EditorClassIdentifier: Assembly-CSharp::DunyaMutfagi.Data.LevelData
+  country: "T\xFCrkiye"
+  dishName: "Mant\u0131"
+  width: 8
+  height: 8
+  moves: 25
+  ingredients:
+  - {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+  - {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+  - {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
+  - {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+  goals:
+  - ingredient: {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+    amount: 20
+  - ingredient: {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
+    amount: 15
