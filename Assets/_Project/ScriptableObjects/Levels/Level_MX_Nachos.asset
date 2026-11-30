@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d96131ecf219746bf4778fa9c8b462, type: 3}
+  m_Name: Level_MX_Nachos
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.LevelData
+  id: MX_Nachos
+  country: Meksika
+  dishName: Nachos
+  dish: {fileID: 11400000, guid: cee0d1bf9453cdf4b8dee13025afbf64, type: 2}
+  history: "K\u0131zarm\u0131\u015F tortilla cipslerinin \xFCzerine eritilmi\u015F peynir d\xF6k\xFCl\xFCp jalape\xF1o, salsa ve ek\u015Fi krema eklenen, payla\u015Fmal\u0131k bir at\u0131\u015Ft\u0131rmal\u0131kt\u0131r; 1940'larda Meksika'n\u0131n Piedras Negras kentinde ortaya \xE7\u0131kt\u0131\u011F\u0131 anlat\u0131l\u0131r. M\u0131s\u0131r tortillalar\u0131 \xFC\xE7gen kesilip k\u0131zart\u0131l\u0131r. Cipsler taba\u011Fa yay\u0131l\u0131r, \xFCzerine peynir serpilip eriyene dek f\u0131r\u0131nlan\u0131r; jalape\xF1o, salsa ve ek\u015Fi kremayla servis edilir."
+  keyIngredients:
+  - Tortilla cipsi
+  - Peynir
+  - "Jalape\xF1o"
+  - Salsa
+  width: 8
+  height: 8
+  moves: 19
+  ingredients:
+  - {fileID: 11400000, guid: 9ee6279fc26b8404bba6e94a57310f3c, type: 2}
+  - {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
+  - {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+  - {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
+  goals:
+  - ingredient: {fileID: 11400000, guid: 9ee6279fc26b8404bba6e94a57310f3c, type: 2}
+    amount: 55
+  - ingredient: {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
+    amount: 50
+  - ingredient: {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
+    amount: 45

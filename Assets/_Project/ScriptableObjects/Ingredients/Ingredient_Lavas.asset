@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Ingredient_Lavas
   m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.IngredientData
   id: lavas
-  displayName: "Lava\u015F"
+  displayName: "Tortilla/Lava\u015F"
   placeholderColor: {r: 0.82, g: 0.6, b: 0.32, a: 1}
   modelPrefab: {fileID: 0}
   icon: {fileID: 0}

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 442a3480382e9e740a8d2417fbd097e9, type: 3}
+  m_Name: Dish_MX_Burrito
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.DishData
+  dishName: Burrito
+  layers:
+  - name: "\u0130\xE7 malzeme"
+    prefab: {fileID: 7235010812670291286, guid: 39d4a1e1f9213ef42b6b402a098ff0a0, type: 3}
+    mode: 0
+    drivenBy: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+  - name: "Tortilla sarmas\u0131"
+    prefab: {fileID: 5300594154727511686, guid: b93276feef1c08a46ba354c81e3eec7c, type: 3}
+    mode: 1
+    drivenBy: {fileID: 11400000, guid: 9ee6279fc26b8404bba6e94a57310f3c, type: 2}
+  - name: "Salsa ve ek\u015Fi krema"
+    prefab: {fileID: 4767755954276659739, guid: 3e37de3ffd4a61b4999f8aa4b8158352, type: 3}
+    mode: 2
+    drivenBy: {fileID: 0}

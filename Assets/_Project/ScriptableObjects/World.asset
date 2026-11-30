@@ -50,11 +50,11 @@ MonoBehaviour:
       latLon: {x: 23, y: -102}
       dishes:
       - name: Taco
-        level: {fileID: 0}
+        level: {fileID: 11400000, guid: 44d736584542b894a8c3fd8b7f287824, type: 2}
       - name: Burrito
-        level: {fileID: 0}
+        level: {fileID: 11400000, guid: 7760f26c0d4a37748b5bcd0347272087, type: 2}
       - name: Nachos
-        level: {fileID: 0}
+        level: {fileID: 11400000, guid: efcc1c779ef2465429f6576b800bca95, type: 2}
   - name: "G\xFCney Amerika"
     latLon: {x: -15, y: -60}
     countries: []

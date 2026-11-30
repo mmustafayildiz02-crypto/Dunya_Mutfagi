@@ -182,10 +182,15 @@ Kurallar (kodda sabit):
 > | Pizza | 22 | 55 Hamur, 45 Peynir | ~%87 |
 > | Spagetti Bolonez | 19 | 50 Hamur, 45 Kıyma, 40 Salça | ~%76 |
 > | Lazanya | 19 | 55 Hamur, 50 Kıyma, 45 Yoğurt/Krema (beşamel) | ~%65 |
+> | Taco | 22 | 55 Tortilla, 45 Kıyma | ~%87 |
+> | Burrito | 19 | 50 Kıyma, 45 Tortilla, 40 Mısır | ~%76 |
+> | Nachos | 19 | 55 Tortilla, 50 Peynir, 45 Yeşil Biber (jalapeño) | ~%65 |
+>
+> Meksika, İtalya'nın eşdeğer ayarlarını kullanır. 4 taş türüyle tahta simetrik olduğundan simülasyon sonucu aynıdır.
 >
 > 4 taş türlü 8×8 tahtada zincirleme patlamalar çok sık olduğundan hedef adetleri yüksektir. Her ülkenin ilk yemeği hep açık olduğundan eğri her ülkede yeniden başlar. Cihazda oynanınca yeniden gözden geçirin.
 >
-> **İtalya Bilgi Kartı metinleri** Programcı tarafından yazıldı (GDD v1.2'de İtalya kaydı yoktu); editoryal kontrol gerekiyor.
+> **İtalya ve Meksika Bilgi Kartı metinleri** Programcı tarafından yazıldı (GDD v1.2'de bu ülkelerin kaydı yoktu); editoryal kontrol gerekiyor.
 
 ### 4.3 Sesler: `Resources/AudioLibrary`
 Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada birden fazla klip, ses seviyesi ve perde sapması ayarlanabilir.
@@ -237,8 +242,8 @@ Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada bird
 | Ses klipleri | `AudioLibrary` yuvaları boş | Game Designer |
 | Gerçek efektler | `VfxLibrary`'de yer tutucular var | Tech Artist |
 | Font / TextMeshPro | Varsayılan font kullanılıyor | UI Artist + Programcı |
-| Türkiye ve İtalya (6 yemek) | Oynanabilir; tabak katmanları ve taşlar yer tutucu | 3D Artist |
-| Meksika (Taco, Burrito, Nachos) | `World.asset`'te listede ama `LevelData` yok ("Yakında"); sıradaki iş | Programcı + Game Designer + 3D Artist |
+| MVP içeriği: Türkiye, İtalya, Meksika (9 yemek) | Hepsi oynanabilir; tabak katmanları ve taşlar yer tutucu | 3D Artist |
+| Ülke başına 10 yemeğe genişleme (GDD v1.2) | Kapsam dışı bırakıldı; MVP sonrası | Ekip kararı |
 | Hamur ve Yoğurt taşlarının ayırt edilmesi | Yer tutucu renkleri (krem/beyaz) Lazanya'da birbirine yakın; modelde siluet farkı belirgin olmalı | 3D Artist |
 | Seviye dengesi | Simülasyonla ayarlandı (bkz. 4.2); cihazda doğrulanmalı | Game Designer |
 | Ortak taşlar | GDD v2.0'daki 8 taşın hepsi var (Lavaş, Yeşil Biber, Peynir, Mısır yeni). Menemen'deki yumurta taş değil, yalnızca kazanma katmanında | 3D Artist |

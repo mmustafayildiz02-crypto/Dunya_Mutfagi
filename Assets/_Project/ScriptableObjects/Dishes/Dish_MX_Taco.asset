@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 442a3480382e9e740a8d2417fbd097e9, type: 3}
+  m_Name: Dish_MX_Taco
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.DishData
+  dishName: Taco
+  layers:
+  - name: "Tortilla kabuklar\u0131"
+    prefab: {fileID: 5998303247512943382, guid: ec599ecbce6bffb48a9afbc5acfa6d41, type: 3}
+    mode: 0
+    drivenBy: {fileID: 11400000, guid: 9ee6279fc26b8404bba6e94a57310f3c, type: 2}
+  - name: "K\u0131ymal\u0131 i\xE7"
+    prefab: {fileID: 7408400477648291254, guid: bb523cf8da4f4864fbb4e194ca77e779, type: 3}
+    mode: 1
+    drivenBy: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+  - name: "Salsa, ki\u015Fni\u015F ve limon"
+    prefab: {fileID: 7466802844476333535, guid: 7c1699dd19f22d042bf426360d47cf62, type: 3}
+    mode: 2
+    drivenBy: {fileID: 0}
