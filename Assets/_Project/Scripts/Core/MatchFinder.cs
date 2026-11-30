@@ -38,13 +38,13 @@ namespace DunyaMutfagi.Core
             for (int i = 1; i <= length; i++)
             {
                 bool continues = i < length
-                    && board[at(i)] != Board.Empty
+                    && board[at(i)] >= 0
                     && board[at(i)] == board[at(runStart)];
                 if (continues) continue;
 
                 int runLength = i - runStart;
                 int type = board[at(runStart)];
-                if (runLength >= MinLength && type != Board.Empty)
+                if (runLength >= MinLength && type >= 0)
                 {
                     var match = new Match { Type = type, Axis = axis };
                     for (int k = runStart; k < i; k++) match.Cells.Add(at(k));
@@ -58,7 +58,7 @@ namespace DunyaMutfagi.Core
         public static bool HasMatchAt(Board board, Vector2Int p)
         {
             int type = board[p];
-            if (type == Board.Empty) return false;
+            if (type < 0) return false;
             return CountDir(board, p, Vector2Int.left, type) + CountDir(board, p, Vector2Int.right, type) + 1 >= MinLength
                 || CountDir(board, p, Vector2Int.down, type) + CountDir(board, p, Vector2Int.up, type) + 1 >= MinLength;
         }

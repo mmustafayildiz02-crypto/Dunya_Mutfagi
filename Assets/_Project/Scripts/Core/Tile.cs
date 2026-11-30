@@ -5,54 +5,118 @@ using UnityEngine;
 namespace DunyaMutfagi.Core
 {
     /// <summary>
-    /// Tahtadaki tek bir malzeme taşının görseli. Kök obje hareket eder,
+    /// Tahtadaki tek bir taşın görseli (malzeme ya da güçlendirici). Kök obje hareket eder,
     /// "Visual" çocuğu squash & stretch için ölçeklenir.
     /// </summary>
     public class Tile : MonoBehaviour
     {
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         static readonly int ColorId = Shader.PropertyToID("_Color");
+        static readonly int MetallicId = Shader.PropertyToID("_Metallic");
+        static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
+
+        static readonly Color Silver = new Color(0.85f, 0.88f, 0.92f);
+        static readonly Color WoodHandle = new Color(0.45f, 0.26f, 0.12f);
+        static readonly Color PotRed = new Color(0.82f, 0.12f, 0.10f);
+        static readonly Color HatWhite = new Color(0.98f, 0.98f, 0.97f);
+        static readonly Color Gold = new Color(0.95f, 0.72f, 0.20f);
+
+        /// <summary>Taşın arka yüzü = tahta yüzeyi (yer tutucu küp derinliği 0.4).</summary>
+        public const float SurfaceZ = 0.2f;
 
         public int Type { get; private set; }
+        /// <summary>Şapka için null (rengi yok).</summary>
         public IngredientData Ingredient { get; private set; }
+        public SpecialKind Special { get; private set; }
         public Vector2Int GridPos { get; set; }
 
         Transform visual;
 
-        public void Init(IngredientData ingredient, int type, Vector2Int gridPos, Material shadowMaterial = null)
+        public void Init(IngredientData ingredient, int type, SpecialKind special, Vector2Int gridPos, Material shadowMaterial = null)
         {
             Ingredient = ingredient;
             Type = type;
+            Special = special;
             GridPos = gridPos;
-            name = $"Tile_{ingredient.id}";
+            name = special == SpecialKind.None ? $"Tile_{ingredient.id}" : $"Special_{special}_{ingredient?.id}";
 
-            if (ingredient.modelPrefab != null)
+            visual = new GameObject("Visual").transform;
+            visual.SetParent(transform, false);
+
+            Color ingColor = ingredient != null ? ingredient.placeholderColor : Color.white;
+            switch (special)
             {
-                visual = Instantiate(ingredient.modelPrefab, transform).transform;
+                case SpecialKind.None:
+                    if (ingredient.modelPrefab != null)
+                        Instantiate(ingredient.modelPrefab, visual);
+                    else
+                        AddPart(visual, PrimitiveType.Cube, ingColor, new Vector3(0.8f, 0.8f, 0.4f), Vector3.zero, Quaternion.identity);
+                    break;
+
+                case SpecialKind.KnifeHorizontal:
+                case SpecialKind.KnifeVertical:
+                    BuildKnife(ingColor, special == SpecialKind.KnifeVertical);
+                    break;
+
+                case SpecialKind.Pot:
+                    BuildPot(ingColor);
+                    break;
+
+                case SpecialKind.Hat:
+                    BuildHat();
+                    break;
             }
-            else
-            {
-                // 3D model gelene kadar renkli yer tutucu
-                var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Destroy(cube.GetComponent<Collider>());
-                cube.transform.SetParent(transform, false);
-                cube.transform.localScale = new Vector3(0.8f, 0.8f, 0.4f);
-                var block = new MaterialPropertyBlock();
-                block.SetColor(BaseColorId, ingredient.placeholderColor);
-                block.SetColor(ColorId, ingredient.placeholderColor);
-                cube.GetComponent<Renderer>().SetPropertyBlock(block);
-                visual = new GameObject("Visual").transform;
-                visual.SetParent(transform, false);
-                cube.transform.SetParent(visual, false);
-            }
-            visual.name = "Visual";
 
             if (shadowMaterial != null)
                 BlobShadow.Create(visual, shadowMaterial, SurfaceZ, new Vector2(0.06f, -0.12f), 1.05f);
         }
 
-        /// <summary>Taşın arka yüzü = tahta yüzeyi (yer tutucu küp derinliği 0.4).</summary>
-        public const float SurfaceZ = 0.2f;
+        // ---------- Yer tutucu güçlendirici görselleri (3D modeller gelince prefab ile değişecek) ----------
+
+        void BuildKnife(Color ingColor, bool vertical)
+        {
+            // Malzeme rengindeki taban: hangi malzemeyle eşleşeceği okunsun
+            AddPart(visual, PrimitiveType.Cube, ingColor, new Vector3(0.62f, 0.62f, 0.36f), Vector3.zero, Quaternion.identity);
+            var knife = new GameObject("Knife").transform;
+            knife.SetParent(visual, false);
+            knife.localRotation = Quaternion.Euler(0, 0, vertical ? 90f : 0f);
+            AddPart(knife, PrimitiveType.Cube, Silver, new Vector3(0.62f, 0.17f, 0.08f), new Vector3(0.12f, 0f, -0.24f), Quaternion.identity, 1f, 0.9f);
+            AddPart(knife, PrimitiveType.Cube, WoodHandle, new Vector3(0.28f, 0.14f, 0.12f), new Vector3(-0.32f, 0f, -0.24f), Quaternion.identity);
+        }
+
+        void BuildPot(Color ingColor)
+        {
+            var faceCamera = Quaternion.Euler(90f, 0f, 0f);
+            AddPart(visual, PrimitiveType.Cylinder, ingColor, new Vector3(0.78f, 0.2f, 0.78f), Vector3.zero, faceCamera);
+            AddPart(visual, PrimitiveType.Cylinder, PotRed, new Vector3(0.6f, 0.03f, 0.6f), new Vector3(0f, 0f, -0.22f), faceCamera, 0.3f, 0.7f);
+            AddPart(visual, PrimitiveType.Sphere, PotRed, new Vector3(0.18f, 0.18f, 0.18f), new Vector3(0f, 0f, -0.27f), Quaternion.identity, 0.3f, 0.7f);
+        }
+
+        void BuildHat()
+        {
+            AddPart(visual, PrimitiveType.Sphere, HatWhite, new Vector3(0.78f, 0.7f, 0.5f), new Vector3(0f, 0.06f, 0f), Quaternion.identity);
+            AddPart(visual, PrimitiveType.Cube, Gold, new Vector3(0.7f, 0.14f, 0.45f), new Vector3(0f, -0.26f, 0f), Quaternion.identity, 0.8f, 0.8f);
+        }
+
+        static GameObject AddPart(Transform parent, PrimitiveType shape, Color color, Vector3 scale, Vector3 localPos,
+            Quaternion localRot, float metallic = 0f, float smoothness = 0.5f)
+        {
+            var go = GameObject.CreatePrimitive(shape);
+            Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
+            go.transform.localScale = scale;
+            var block = new MaterialPropertyBlock();
+            block.SetColor(BaseColorId, color);
+            block.SetColor(ColorId, color);
+            block.SetFloat(MetallicId, metallic);
+            block.SetFloat(SmoothnessId, smoothness);
+            go.GetComponent<Renderer>().SetPropertyBlock(block);
+            return go;
+        }
+
+        // ---------- Animasyonlar ----------
 
         /// <summary>Yumuşak (ease-out) hareket; takas için.</summary>
         public IEnumerator MoveTo(Vector3 localTarget, float duration)
@@ -83,8 +147,9 @@ namespace DunyaMutfagi.Core
         }
 
         /// <summary>Eşleşmede büyüyüp kaybolma (GDD: squash & stretch ile patlama), sonra yok olur.</summary>
-        public IEnumerator Pop(float duration)
+        public IEnumerator Pop(float duration, float delay = 0f)
         {
+            if (delay > 0f) yield return new WaitForSeconds(delay);
             float grow = duration * 0.4f;
             for (float t = 0; t < grow; t += Time.deltaTime)
             {

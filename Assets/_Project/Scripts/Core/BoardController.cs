@@ -9,7 +9,8 @@ namespace DunyaMutfagi.Core
 {
     /// <summary>
     /// Mantıksal Board ile sahnedeki Tile görsellerini yönetir: kaydırarak takas,
-    /// geçersiz hamlede geri alma, patlatma, düşürme, yeniden doldurma ve zincirleme (cascade).
+    /// geçersiz hamlede geri alma, patlatma, güçlendiriciler ve kombolar, düşürme,
+    /// yeniden doldurma ve zincirleme (cascade).
     /// Tahta, bu objenin yerel XY düzleminde kurulur (kamera -Z tarafından bakar).
     /// </summary>
     public class BoardController : MonoBehaviour
@@ -25,6 +26,8 @@ namespace DunyaMutfagi.Core
         [SerializeField] float popDuration = 0.2f;
         [SerializeField] float fallSpeed = 14f;
         [SerializeField] float appearDuration = 0.2f;
+        [Tooltip("Güçlendirici patlamasında merkezden uzaklaştıkça eklenen gecikme (sn/hücre).")]
+        [SerializeField] float blastDelayPerCell = 0.03f;
 
         [Header("Rastgelelik")]
         [Tooltip("0 = her oyunda farklı tahta. Test için sabit bir sayı verilebilir.")]
@@ -35,6 +38,12 @@ namespace DunyaMutfagi.Core
 
         /// <summary>Geçerli bir takas yapıldığında (hamle harcandı).</summary>
         public event Action MoveUsed;
+
+        /// <summary>Bir güçlendirici oluştuğunda (hücre, tür).</summary>
+        public event Action<Vector2Int, SpecialKind> SpecialCreated;
+
+        /// <summary>Bir güçlendirici tetiklendiğinde (hücre, tür). Efektler (buhar, kesme izi) bunu dinleyecek.</summary>
+        public event Action<Vector2Int, SpecialKind> SpecialActivated;
 
         /// <summary>Tüm zincirleme patlamalar bitip tahta durulduğunda.</summary>
         public event Action BoardSettled;
@@ -72,15 +81,14 @@ namespace DunyaMutfagi.Core
             tiles = new Tile[level.width, level.height];
             do { Board.FillWithoutMatches(TypeCount, rng); } while (!Board.HasPossibleMove());
 
-            for (int x = 0; x < Board.Width; x++)
-                for (int y = 0; y < Board.Height; y++)
-                {
-                    var p = new Vector2Int(x, y);
-                    var tile = SpawnTile(p, GridToLocal(p));
-                    StartCoroutine(tile.Appear(appearDuration));
-                }
+            foreach (var p in Board.AllCells())
+            {
+                var tile = SpawnTile(p, GridToLocal(p));
+                StartCoroutine(tile.Appear(appearDuration));
+            }
         }
 
+        /// <summary>Board'daki hücre durumuna (tip + güçlendirici) göre görsel taş oluşturur.</summary>
         Tile SpawnTile(Vector2Int gridPos, Vector3 localPosition)
         {
             int type = Board[gridPos];
@@ -88,8 +96,19 @@ namespace DunyaMutfagi.Core
             go.transform.SetParent(transform, false);
             go.transform.localPosition = localPosition;
             var tile = go.AddComponent<Tile>();
-            tile.Init(level.ingredients[type], type, gridPos, shadowMaterial);
+            var ingredient = type >= 0 ? level.ingredients[type] : null;
+            tile.Init(ingredient, type, Board.GetSpecial(gridPos), gridPos, shadowMaterial);
             tiles[gridPos.x, gridPos.y] = tile;
+            return tile;
+        }
+
+        /// <summary>Hücrenin görselini Board'daki yeni durumuna göre yeniden oluşturur (güçlendiriciye dönüşüm).</summary>
+        Tile ReplaceTile(Vector2Int p)
+        {
+            var old = tiles[p.x, p.y];
+            if (old != null) Destroy(old.gameObject);
+            var tile = SpawnTile(p, GridToLocal(p));
+            StartCoroutine(tile.Appear(appearDuration));
             return tile;
         }
 
@@ -131,10 +150,18 @@ namespace DunyaMutfagi.Core
                     var a = dragStart.Value;
                     var b = a + dir;
                     dragStart = null;
-                    if (Board.IsInside(b) && InputEnabled && !IsBusy)
-                        StartCoroutine(SwapRoutine(a, b));
+                    TrySwap(a, b);
                 }
             }
+        }
+
+        /// <summary>a'daki taşı b'ye kaydırmayı dener. Meşgulse ya da tahta dışındaysa false.</summary>
+        public bool TrySwap(Vector2Int a, Vector2Int b)
+        {
+            if (!InputEnabled || IsBusy || Board == null) return false;
+            if (!Board.IsInside(a) || !Board.IsInside(b) || (a - b).sqrMagnitude != 1) return false;
+            StartCoroutine(SwapRoutine(a, b));
+            return true;
         }
 
         bool ScreenToGrid(Vector2 screenPos, out Vector2Int cell)
@@ -160,26 +187,34 @@ namespace DunyaMutfagi.Core
 
         // ---------- Oyun akışı ----------
 
+        /// <summary>Oyuncu a'daki taşı b'ye kaydırdı; kayan taş artık b'de.</summary>
         IEnumerator SwapRoutine(Vector2Int a, Vector2Int b)
         {
             IsBusy = true;
 
+            bool valid = Board.IsValidSwap(a, b);
             SwapCells(a, b);
             yield return AnimateSwap(a, b);
 
-            var matches = MatchFinder.FindAll(Board);
-            if (matches.Count == 0)
+            if (!valid)
             {
                 // Geçersiz hamle: geri al
                 SwapCells(a, b);
                 yield return AnimateSwap(a, b);
-            }
-            else
-            {
-                MoveUsed?.Invoke();
-                yield return ResolveCascade(matches);
+                IsBusy = false;
+                yield break;
             }
 
+            MoveUsed?.Invoke();
+
+            var sa = Board.GetSpecial(a);
+            var sb = Board.GetSpecial(b);
+            bool hatInvolved = sa == SpecialKind.Hat || sb == SpecialKind.Hat;
+            bool combo = sa != SpecialKind.None && sb != SpecialKind.None;
+            if (hatInvolved || combo)
+                yield return ActivateSwapSpecials(moved: b, other: a);
+
+            yield return ResolveCascade(moved: b, other: a);
             IsBusy = false;
         }
 
@@ -200,52 +235,77 @@ namespace DunyaMutfagi.Core
             });
         }
 
-        IEnumerator ResolveCascade(List<Match> matches)
+        /// <summary>
+        /// Takasla doğrudan tetiklenen güçlendiriciler: Şapka + malzeme, Şapka + güçlendirici,
+        /// Şapka + Şapka ve iki güçlendirici kombosu.
+        /// </summary>
+        IEnumerator ActivateSwapSpecials(Vector2Int moved, Vector2Int other)
         {
+            var sMoved = Board.GetSpecial(moved);
+            var sOther = Board.GetSpecial(other);
+            var cells = new HashSet<Vector2Int> { moved, other };
+            var activated = new HashSet<Vector2Int> { moved, other };
+
+            if (sMoved == SpecialKind.Hat && sOther == SpecialKind.Hat)
+            {
+                // Şapka + Şapka: tüm tahta
+                cells.UnionWith(Board.AllCells());
+                SpecialActivated?.Invoke(moved, SpecialKind.Hat);
+                SpecialActivated?.Invoke(other, SpecialKind.Hat);
+            }
+            else if (sMoved == SpecialKind.Hat || sOther == SpecialKind.Hat)
+            {
+                var hat = sMoved == SpecialKind.Hat ? moved : other;
+                var partner = hat == moved ? other : moved;
+                var partnerKind = Board.GetSpecial(partner);
+                SpecialActivated?.Invoke(hat, SpecialKind.Hat);
+
+                if (partnerKind == SpecialKind.None)
+                {
+                    // Şapka + malzeme: o malzemenin tamamı
+                    SpecialResolver.AddAllOfType(Board, cells, Board[partner]);
+                }
+                else
+                {
+                    // Şapka + Bıçak/Tencere: en yaygın malzemenin hepsi o güçlendiriciye dönüşüp patlar
+                    int type = SpecialResolver.MostCommonType(Board);
+                    var converted = new List<Vector2Int>();
+                    foreach (var c in Board.AllCells())
+                    {
+                        if (Board[c] != type || Board.GetSpecial(c) != SpecialKind.None) continue;
+                        var kind = partnerKind.IsKnife()
+                            ? (rng.Next(2) == 0 ? SpecialKind.KnifeHorizontal : SpecialKind.KnifeVertical)
+                            : partnerKind;
+                        Board.SetSpecial(c, kind);
+                        ReplaceTile(c);
+                        converted.Add(c);
+                    }
+                    yield return new WaitForSeconds(appearDuration + 0.15f);
+                    cells.UnionWith(converted);
+                    activated.Remove(partner); // partner de kendi etkisini gösterir
+                }
+            }
+            else
+            {
+                // İki güçlendirici kombosu
+                cells.UnionWith(SpecialResolver.ComboArea(Board, sMoved, sOther, moved));
+                SpecialActivated?.Invoke(moved, sMoved);
+                SpecialActivated?.Invoke(other, sOther);
+            }
+
+            yield return ClearRoutine(cells, new List<SpecialSpawn>(), activated, blastCenter: moved);
+        }
+
+        IEnumerator ResolveCascade(Vector2Int? moved, Vector2Int? other)
+        {
+            var matches = MatchFinder.FindAll(Board);
             while (matches.Count > 0)
             {
-                // 1) Patlat
-                var counts = new Dictionary<IngredientData, int>();
-                var pops = new List<IEnumerator>();
-                foreach (var c in MatchFinder.CollectCells(matches))
-                {
-                    var tile = tiles[c.x, c.y];
-                    counts.TryGetValue(tile.Ingredient, out int n);
-                    counts[tile.Ingredient] = n + 1;
-                    pops.Add(tile.Pop(popDuration));
-                    tiles[c.x, c.y] = null;
-                    Board[c] = Board.Empty;
-                }
-                yield return WaitAll(pops);
+                var spawns = SpecialResolver.DetectSpawns(matches, moved, other);
+                var cells = MatchFinder.CollectCells(matches);
+                yield return ClearRoutine(cells, spawns, new HashSet<Vector2Int>(), blastCenter: null);
 
-                foreach (var kv in counts)
-                    IngredientsCollected?.Invoke(kv.Key, kv.Value);
-
-                // 2) Düşür
-                var falls = new List<IEnumerator>();
-                foreach (var (from, to) in Board.Collapse())
-                {
-                    var tile = tiles[from.x, from.y];
-                    tiles[to.x, to.y] = tile;
-                    tiles[from.x, from.y] = null;
-                    tile.GridPos = to;
-                    falls.Add(tile.FallTo(GridToLocal(to), fallSpeed));
-                }
-
-                // 3) Yeniden doldur: yeni taşlar tahtanın üstünden düşer
-                var emptiesPerColumn = new int[Board.Width];
-                for (int x = 0; x < Board.Width; x++)
-                    for (int y = 0; y < Board.Height; y++)
-                        if (Board[x, y] == Board.Empty) emptiesPerColumn[x]++;
-
-                foreach (var p in Board.Refill(TypeCount, rng))
-                {
-                    var spawnAt = GridToLocal(new Vector2Int(p.x, p.y + emptiesPerColumn[p.x]));
-                    var tile = SpawnTile(p, spawnAt);
-                    falls.Add(tile.FallTo(GridToLocal(p), fallSpeed));
-                }
-                yield return WaitAll(falls);
-
+                moved = other = null; // zincirleme eşleşmelerde güçlendirici grubun ortasında doğar
                 matches = MatchFinder.FindAll(Board);
             }
 
@@ -253,6 +313,93 @@ namespace DunyaMutfagi.Core
                 yield return Reshuffle();
 
             BoardSettled?.Invoke();
+        }
+
+        /// <summary>
+        /// Hücreleri (içlerindeki güçlendiricileri zincirleme tetikleyerek) patlatır, yeni güçlendiricileri
+        /// yerleştirir, sonra düşürür ve doldurur.
+        /// </summary>
+        IEnumerator ClearRoutine(HashSet<Vector2Int> cells, List<SpecialSpawn> spawns,
+            HashSet<Vector2Int> activated, Vector2Int? blastCenter)
+        {
+            var protectedCells = new HashSet<Vector2Int>();
+            foreach (var s in spawns)
+            {
+                protectedCells.Add(s.Position);
+                // Güçlendiricinin doğacağı hücrede zaten bir güçlendirici varsa önce o patlar
+                if (Board.GetSpecial(s.Position) != SpecialKind.None && activated.Add(s.Position))
+                {
+                    SpecialActivated?.Invoke(s.Position, Board.GetSpecial(s.Position));
+                    cells.UnionWith(SpecialResolver.EffectArea(Board, s.Position));
+                }
+            }
+
+            foreach (var p in SpecialResolver.Expand(Board, cells, protectedCells, activated))
+            {
+                SpecialActivated?.Invoke(p, Board.GetSpecial(p));
+                if (!blastCenter.HasValue) blastCenter = p;
+            }
+
+            // 1) Patlat (güçlendirici varsa merkezden dışa doğru dalga halinde)
+            var counts = new Dictionary<IngredientData, int>();
+            var pops = new List<IEnumerator>();
+            foreach (var c in cells)
+            {
+                var tile = tiles[c.x, c.y];
+                if (tile == null) continue;
+                if (tile.Ingredient != null)
+                {
+                    counts.TryGetValue(tile.Ingredient, out int n);
+                    counts[tile.Ingredient] = n + 1;
+                }
+                float delay = blastCenter.HasValue ? Vector2Int.Distance(c, blastCenter.Value) * blastDelayPerCell : 0f;
+                pops.Add(tile.Pop(popDuration, delay));
+                tiles[c.x, c.y] = null;
+                Board.ClearCell(c);
+            }
+
+            // 2) Yeni güçlendiricileri yerleştir
+            foreach (var s in spawns)
+            {
+                Board[s.Position] = s.Type;
+                Board.SetSpecial(s.Position, s.Kind);
+                ReplaceTile(s.Position);
+                SpecialCreated?.Invoke(s.Position, s.Kind);
+            }
+
+            yield return WaitAll(pops);
+
+            foreach (var kv in counts)
+                IngredientsCollected?.Invoke(kv.Key, kv.Value);
+
+            yield return CollapseAndRefill();
+        }
+
+        IEnumerator CollapseAndRefill()
+        {
+            // Düşür
+            var falls = new List<IEnumerator>();
+            foreach (var (from, to) in Board.Collapse())
+            {
+                var tile = tiles[from.x, from.y];
+                tiles[to.x, to.y] = tile;
+                tiles[from.x, from.y] = null;
+                tile.GridPos = to;
+                falls.Add(tile.FallTo(GridToLocal(to), fallSpeed));
+            }
+
+            // Yeniden doldur: yeni taşlar tahtanın üstünden düşer
+            var emptiesPerColumn = new int[Board.Width];
+            foreach (var c in Board.AllCells())
+                if (Board[c] == Board.Empty) emptiesPerColumn[c.x]++;
+
+            foreach (var p in Board.Refill(TypeCount, rng))
+            {
+                var spawnAt = GridToLocal(new Vector2Int(p.x, p.y + emptiesPerColumn[p.x]));
+                var tile = SpawnTile(p, spawnAt);
+                falls.Add(tile.FallTo(GridToLocal(p), fallSpeed));
+            }
+            yield return WaitAll(falls);
         }
 
         IEnumerator Reshuffle()
