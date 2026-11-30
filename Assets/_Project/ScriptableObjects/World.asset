@@ -31,11 +31,11 @@ MonoBehaviour:
       latLon: {x: 42.5, y: 12.5}
       dishes:
       - name: Pizza
-        level: {fileID: 0}
+        level: {fileID: 11400000, guid: 31f05fff5d20d9145b7484271fcd9c25, type: 2}
       - name: Spagetti Bolonez
-        level: {fileID: 0}
+        level: {fileID: 11400000, guid: 1b93777cd876e3f42b631d3112991f09, type: 2}
       - name: Lazanya
-        level: {fileID: 0}
+        level: {fileID: 11400000, guid: f61006b287750c24c85c16c7893e23ca, type: 2}
   - name: Asya
     latLon: {x: 40, y: 90}
     countries: []

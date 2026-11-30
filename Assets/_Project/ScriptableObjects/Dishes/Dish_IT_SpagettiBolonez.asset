@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 442a3480382e9e740a8d2417fbd097e9, type: 3}
+  m_Name: Dish_IT_SpagettiBolonez
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.DishData
+  dishName: Spagetti Bolonez
+  layers:
+  - name: Spagetti
+    prefab: {fileID: 4071309052514965702, guid: b54dd63a68e74e9479ab9cf5823b3bce, type: 3}
+    mode: 0
+    drivenBy: {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+  - name: Bolonez sos
+    prefab: {fileID: 54193846778596879, guid: 41b00bc0bf356674ca8d3655c32c4dbf, type: 3}
+    mode: 1
+    drivenBy: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+  - name: "Parmesan ve fesle\u011Fen"
+    prefab: {fileID: 5082191544017435512, guid: 3baf3216ec82796439b00e130670136e, type: 3}
+    mode: 2
+    drivenBy: {fileID: 0}

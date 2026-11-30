@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d96131ecf219746bf4778fa9c8b462, type: 3}
+  m_Name: Level_IT_SpagettiBolonez
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.LevelData
+  id: IT_SpagettiBolonez
+  country: "\u0130talya"
+  dishName: Spagetti Bolonez
+  dish: {fileID: 11400000, guid: 22c36887277cfbc4f8c1bd66a9d4d8bb, type: 2}
+  history: "Bolonya'n\u0131n k\u0131ymal\u0131 rag\xF9 sosunun spagettiyle bulu\u015Ftu\u011Fu, d\xFCnyada \xE7ok sevilen bir makarna yeme\u011Fidir; \u0130talya'da bu sos daha \xE7ok tagliatelle gibi geni\u015F makarnalarla yenir. So\u011Fan, havu\xE7 ve kereviz ya\u011Fda kavrulur, k\u0131yma eklenip pi\u015Firilir; domatesle birlikte k\u0131s\u0131k ate\u015Fte koyula\u015Fana dek uzun s\xFCre kaynat\u0131l\u0131r. Ha\u015Flanm\u0131\u015F makarnayla harmanlan\u0131r, rendelenmi\u015F parmesanla servis edilir."
+  keyIngredients:
+  - Spagetti
+  - "K\u0131yma"
+  - Domates
+  - Parmesan
+  width: 8
+  height: 8
+  moves: 19
+  ingredients:
+  - {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+  - {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+  - {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+  - {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
+  goals:
+  - ingredient: {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+    amount: 50
+  - ingredient: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+    amount: 45
+  - ingredient: {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+    amount: 40

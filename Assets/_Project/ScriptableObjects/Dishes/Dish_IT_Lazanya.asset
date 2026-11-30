@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 442a3480382e9e740a8d2417fbd097e9, type: 3}
+  m_Name: Dish_IT_Lazanya
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.DishData
+  dishName: Lazanya
+  layers:
+  - name: "Hamur ve k\u0131yma katlar\u0131"
+    prefab: {fileID: 7899407837412430161, guid: e687de5f1f41da040aa273ac7f74fe20, type: 3}
+    mode: 0
+    drivenBy: {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+  - name: "Be\u015Famel"
+    prefab: {fileID: 7624907049795947390, guid: e4abd5077e209fa4aa0894a0ac443da1, type: 3}
+    mode: 1
+    drivenBy: {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
+  - name: "K\u0131zarm\u0131\u015F peynir"
+    prefab: {fileID: 4940785477987198056, guid: 5c6206eda5316e048a341961b7994782, type: 3}
+    mode: 2
+    drivenBy: {fileID: 0}
