@@ -88,6 +88,18 @@ namespace DunyaMutfagi.Core
             }
         }
 
+        /// <summary>Tahtayı yeni rastgele taşlarla baştan kurar (seviye tekrarı).</summary>
+        public void ResetBoard()
+        {
+            StopAllCoroutines();
+            foreach (var tile in GetComponentsInChildren<Tile>())
+                Destroy(tile.gameObject);
+            dragStart = null;
+            IsBusy = false;
+            InputEnabled = true;
+            BuildBoard();
+        }
+
         /// <summary>Board'daki hücre durumuna (tip + güçlendirici) göre görsel taş oluşturur.</summary>
         Tile SpawnTile(Vector2Int gridPos, Vector3 localPosition)
         {
