@@ -44,6 +44,7 @@ namespace DunyaMutfagi.Core
             visual.SetParent(transform, false);
 
             Color ingColor = ingredient != null ? ingredient.placeholderColor : Color.white;
+            var powerUps = PowerUpLibrary.Instance;
             switch (special)
             {
                 case SpecialKind.None:
@@ -55,15 +56,19 @@ namespace DunyaMutfagi.Core
 
                 case SpecialKind.KnifeHorizontal:
                 case SpecialKind.KnifeVertical:
-                    BuildKnife(ingColor, special == SpecialKind.KnifeVertical);
+                    bool vertical = special == SpecialKind.KnifeVertical;
+                    if (!TryBuildModel(powerUps != null ? powerUps.knife : null, ingColor, true, vertical ? 90f : 0f))
+                        BuildKnife(ingColor, vertical);
                     break;
 
                 case SpecialKind.Pot:
-                    BuildPot(ingColor);
+                    if (!TryBuildModel(powerUps != null ? powerUps.pot : null, ingColor, true, 0f))
+                        BuildPot(ingColor);
                     break;
 
                 case SpecialKind.Hat:
-                    BuildHat();
+                    if (!TryBuildModel(powerUps != null ? powerUps.hat : null, ingColor, false, 0f))
+                        BuildHat();
                     break;
             }
 
@@ -71,7 +76,52 @@ namespace DunyaMutfagi.Core
                 BlobShadow.Create(visual, shadowMaterial, SurfaceZ, new Vector2(0.06f, -0.12f), 1.05f);
         }
 
-        // ---------- Yer tutucu güçlendirici görselleri (3D modeller gelince prefab ile değişecek) ----------
+        // ---------- Güçlendirici modelleri (Resources/PowerUpLibrary) ----------
+
+        /// <summary>
+        /// Yuvada prefab varsa modeli kurar: istenirse arkasına malzeme renginde taban koyar,
+        /// "Tint" çocuğunu malzeme rengine boyar, Z ekseninde döndürür (dikey bıçak). Prefab yoksa false.
+        /// </summary>
+        bool TryBuildModel(PowerUpLibrary.Slot slot, Color ingColor, bool hasIngredient, float zRotation)
+        {
+            if (slot == null || slot.prefab == null) return false;
+
+            if (hasIngredient && slot.ingredientBase)
+            {
+                // Tahtaya dayalı ince renkli plaka: model ne kadar kalın olursa olsun arkasında kalır
+                AddPart(visual, PrimitiveType.Cube, ingColor, new Vector3(0.72f, 0.72f, 0.1f),
+                    new Vector3(0f, 0f, SurfaceZ - 0.05f), Quaternion.identity).name = "IngredientBase";
+            }
+
+            var model = Instantiate(slot.prefab, visual);
+            model.name = slot.prefab.name;
+            model.transform.localRotation = Quaternion.Euler(0f, 0f, zRotation) * model.transform.localRotation;
+
+            if (hasIngredient) ApplyTint(model.transform, ingColor);
+            return true;
+        }
+
+        /// <summary>Modelde "Tint" adlı çocuklar varsa altlarındaki tüm renderer'ları verilen renge boyar.</summary>
+        internal static int ApplyTint(Transform root, Color color)
+        {
+            int painted = 0;
+            var block = new MaterialPropertyBlock();
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name != PowerUpLibrary.TintChildName) continue;
+                foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+                {
+                    r.GetPropertyBlock(block);
+                    block.SetColor(BaseColorId, color);
+                    block.SetColor(ColorId, color);
+                    r.SetPropertyBlock(block);
+                    painted++;
+                }
+            }
+            return painted;
+        }
+
+        // ---------- Yer tutucu güçlendirici görselleri (yuva boşken) ----------
 
         void BuildKnife(Color ingColor, bool vertical)
         {
@@ -102,7 +152,9 @@ namespace DunyaMutfagi.Core
             Quaternion localRot, float metallic = 0f, float smoothness = 0.5f)
         {
             var go = GameObject.CreatePrimitive(shape);
-            Destroy(go.GetComponent<Collider>());
+            var collider = go.GetComponent<Collider>();
+            if (Application.isPlaying) Destroy(collider);
+            else DestroyImmediate(collider); // EditMode testleri
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
             go.transform.localRotation = localRot;

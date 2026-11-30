@@ -35,7 +35,8 @@ Assets/_Project/
     Flow/            Sahne geçişleri
     Editor/          Editör menüsü (DunyaMutfagi.Editor.asmdef)
   ScriptableObjects/ Ingredients/, Levels/, Dishes/, World.asset
-  Resources/         EconomyConfig, AudioLibrary, VfxLibrary  (kodun yüklediği global ayarlar)
+  Resources/         EconomyConfig, AudioLibrary, VfxLibrary, PowerUpLibrary  (kodun yüklediği global ayarlar)
+  Animations/Chef/   Chef.controller ve şef klipleri
   Prefabs/           Dishes/ (tabak katmanları), Vfx/ (yer tutucu efektler)
   Materials/         Placeholders/ (yer tutucu materyaller), tahta, gölge, gökyüzü
   Rendering/         VP_Game.asset (Depth of Field)
@@ -67,10 +68,13 @@ Genel kurallar (GDD 2 ve 8):
 - `placeholderColor` alanı, model yokken küpün rengi olarak ve **taş patlama efektinin rengi** olarak kullanılır. Model gelince de malzemeye uygun bir renk bırakın.
 
 ### 2.2 Güçlendiriciler (Bıçak, Tencere, Şapka)
-- Şu an `Core/Tile.cs` içinde (`BuildKnife`, `BuildPot`, `BuildHat`) ilkel şekillerle çiziliyorlar.
-- **Model gelince programcı bunlar için de bir prefab yuvası açacak**; aşağıdaki "Bilinen açıklar" bölümüne bakın. Ölçü ve pivot kuralları malzeme taşlarıyla aynı.
+- **Bağlama:** `Resources/PowerUpLibrary` dosyasında `knife`, `pot` ve `hat` yuvalarına prefab'ı sürükleyin. Yuva boşsa kod bugünkü yer tutucu şekli çizer (`Core/Tile.cs`). Gölge, patlama ve düşme animasyonları kendiliğinden uygulanır.
+- Ölçü ve pivot kuralları malzeme taşlarıyla aynı: 1×1×1 kutuya sığar, pivot geometrik merkezde, ön yüz −Z'ye bakar.
 - Bıçak **yatay** modellenmeli (yerel X ekseni boyunca). Dikey bıçak için kod 90° döndürür.
-- Bıçak ve Tencere hangi malzemeyle eşleşeceğini göstermeli. Şu an tabanları malzeme renginde; modelde de malzeme rengi okunabilmeli.
+- Bıçak ve Tencere hangi malzemeyle eşleşeceğini göstermeli. Bunun iki yolu var, birlikte de kullanılabilir:
+  - **`Tint` çocuğu:** Modelde adı tam olarak `Tint` olan bir çocuk objenin altındaki bütün mesh'ler oyunda malzeme rengine boyanır (ör. tencerenin içindeki yemek, bıçak sapındaki şerit). Bu parçaların materyali beyaz ya da açık gri olsun; renk üstüne çarpılır.
+  - **`ingredientBase`:** Açıksa (varsayılan) modelin arkasına, tahtaya dayalı ince bir malzeme renginde plaka konur. Model malzemeyi `Tint` ile yeterince gösteriyorsa kapatın.
+- Şapkanın rengi yoktur; `Tint` ve `ingredientBase` şapkada yok sayılır.
 
 ### 2.3 Aşamalı bitmiş yemekler (üst ekran tabağı)
 - GDD 8.D'ye göre her yemek **3 ayrı prefab katmanı** olarak teslim edilir. Örnek: `Prefabs/Dishes/Manti_Layer1_Pieces`, `_Layer2_Yogurt`, `_Layer3_SauceMint`.
@@ -83,7 +87,15 @@ Genel kurallar (GDD 2 ve 8):
 
 ### 2.4 Şef
 - Yer tutucu: `Game › Kitchen/Chef/Body`, ilkel şekillerden oluşuyor. Tabak `Body`'nin çocuğu, yani şefle birlikte hareket ediyor.
-- `ChefView` şu an `Body`'ye kodla nefes alma ve zıplama uyguluyor. **Rig'li model ve Animator gelince** "Idle" ve "Sevinç" animasyonları kullanılacak; programcı `ChefView`'ı Animator tetiklemesine çevirecek.
+- **Animasyon:** `Kitchen/Chef` objesinde bir Animator var; controller'ı `Animations/Chef/Chef.controller`.
+  - `Idle`: varsayılan durum, döngüde çalışır.
+  - `Sevinc`: seviye kazanılınca `ChefView` tarafından `Sevinc` trigger'ıyla tetiklenir, bitince Idle'a döner.
+  - Seviye yeniden başlayınca şef Idle'a döner.
+- Şimdiki `Chef_Idle` ve `Chef_Sevinc` klipleri yer tutucu; yalnızca `Body`'yi nefes aldırıp zıplatıyorlar.
+- **Rig'li model gelince:**
+  1. Modeli `Body`'nin yerine koyun. Tabağı (`Plate`, içindeki `LayerRoot`, `FlyTarget` ve `Steam` ile birlikte) modelin el kemiğine taşıyın ki tabak elle birlikte hareket etsin.
+  2. Rig humanoid ya da generic olabilir; Animator'ın `Avatar` alanını modelinkine ayarlayın.
+  3. `Chef.controller` içindeki `Idle` ve `Sevinc` durumlarının `Motion` alanına kendi kliplerinizi verin. Durum ve trigger adlarını **değiştirmeyin**; kod bu adları kullanıyor.
 - Bel üstü modellenecek (GDD 8.A). Kamera şefi yaklaşık göğüs hizasından görür. Kompozisyon için `KitchenAnchor` grubu ekranın %74 yüksekliğine yerleşir.
 
 ### 2.5 Ana menü küresi
@@ -224,7 +236,7 @@ Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada bird
 - **`AudioManager`**: Oyun açılınca kendiliğinden oluşur (`RuntimeInitializeOnLoadMethod`), sahneler arası kalıcıdır.
 
 ### 5.2 Araçlar
-- **Testler:** `Window › General › Test Runner › EditMode`. Şu an 33 test var. `ContentTests`, `World.asset`'e bağlı her seviyeyi doğrular: en az 3 taş, hedefler tahtada, tabak katmanları hedeflere bağlı, kimlikler benzersiz. Yeni yemek eklenince kendiliğinden kapsanır.
+- **Testler:** `Window › General › Test Runner › EditMode`. Şu an 37 test var. `PowerUpModelTests` güçlendirici yuvalarını (prefab, `Tint` boyaması, yer tutucuya düşme) doğrular. `ContentTests`, `World.asset`'e bağlı her seviyeyi doğrular: en az 3 taş, hedefler tahtada, tabak katmanları hedeflere bağlı, kimlikler benzersiz. Yeni yemek eklenince kendiliğinden kapsanır.
   - Testler gerçek kayda ve saate dokunmaz. Bunun için `PlayerProgress.Clock` / `ConfigOverride` / `ResetForTests` ve `SaveSystem.DirectoryOverride` kancaları var; bunlar `internal`'dır ve yalnızca `DunyaMutfagi.Tests` erişebilir.
 - **Editör menüsü:** `Dunya Mutfagi › Kaydı Sil` ve `Dunya Mutfagi › Kayıt Klasörünü Aç`.
 - **Kayıt dosyası:** `Application.persistentDataPath/save.json`. Windows'ta: `%USERPROFILE%\AppData\LocalLow\<Şirket>\Dünya_Mutfağı\`.
@@ -237,8 +249,8 @@ Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada bird
 
 | Konu | Durum | Kim |
 |---|---|---|
-| Güçlendiriciler için model prefab yuvası | Şu an kodla çiziliyor; model gelince `Tile`'a yuva eklenecek | Programcı + 3D Artist |
-| Şef Animator entegrasyonu | `ChefView` kodla animasyon yapıyor | Programcı + 3D Artist |
+| Güçlendirici modelleri | Yuvalar hazır (`Resources/PowerUpLibrary`, bkz. 2.2); modeller bekleniyor | 3D Artist |
+| Şef rig'i ve animasyonları | Animator hazır, klipler yer tutucu (bkz. 2.4); rig'li model bekleniyor | 3D Artist |
 | Ses klipleri | `AudioLibrary` yuvaları boş | Game Designer |
 | Gerçek efektler | `VfxLibrary`'de yer tutucular var | Tech Artist |
 | Font / TextMeshPro | Varsayılan font kullanılıyor | UI Artist + Programcı |

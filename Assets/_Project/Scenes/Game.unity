@@ -10954,6 +10954,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1694642997}
   - component: {fileID: 1694642998}
+  - component: {fileID: 1694642999}
   m_Layer: 0
   m_Name: Chef
   m_TagString: Untagged
@@ -10990,12 +10991,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DunyaMutfagi.Kitchen.ChefView
   session: {fileID: 1145846226}
-  body: {fileID: 1366051100}
-  breatheSpeed: 2.2
-  breatheAmount: 0.025
-  jumpCount: 3
-  jumpHeight: 0.5
-  jumpDuration: 0.35
+  animator: {fileID: 1694642999}
+--- !u!95 &1694642999
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1694642996}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 1b79efcbe534d4749a87adeacdbb0a86, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1711313276
 GameObject:
   m_ObjectHideFlags: 0
