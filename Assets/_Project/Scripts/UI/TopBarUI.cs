@@ -23,13 +23,13 @@ namespace DunyaMutfagi.UI
         void OnEnable()
         {
             session.Changed += Refresh;
-            session.StateChanged += OnStateChanged;
+            session.Restarted += OnRestarted;
         }
 
         void OnDisable()
         {
             session.Changed -= Refresh;
-            session.StateChanged -= OnStateChanged;
+            session.Restarted -= OnRestarted;
         }
 
         void Start()
@@ -40,10 +40,9 @@ namespace DunyaMutfagi.UI
             Refresh();
         }
 
-        void OnStateChanged(LevelState state)
+        void OnRestarted()
         {
-            // Restart'ta hedefler yeniden oluşturulur
-            if (state == LevelState.Playing) BuildGoals();
+            BuildGoals();
             Refresh();
         }
 

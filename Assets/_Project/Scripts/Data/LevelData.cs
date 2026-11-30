@@ -18,6 +18,8 @@ namespace DunyaMutfagi.Data
         }
 
         [Header("Kimlik")]
+        [Tooltip("Kayıtta kullanılan kalıcı kimlik (ör. TR_Manti). Yayından sonra değiştirilmemeli.")]
+        public string id;
         public string country;
         public string dishName;
 

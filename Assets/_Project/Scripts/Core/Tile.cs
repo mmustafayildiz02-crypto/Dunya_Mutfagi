@@ -117,6 +117,8 @@ namespace DunyaMutfagi.Core
         }
 
         // ---------- Animasyonlar ----------
+        // Not: taş bir animasyonun ortasında yok edilebilir (ör. güçlendiriciye dönüşüm);
+        // her beklemeden sonra "if (!this) yield break;" animasyonu güvenle bitirir.
 
         /// <summary>Yumuşak (ease-out) hareket; takas için.</summary>
         public IEnumerator MoveTo(Vector3 localTarget, float duration)
@@ -127,6 +129,7 @@ namespace DunyaMutfagi.Core
                 float k = 1f - (1f - t / duration) * (1f - t / duration);
                 transform.localPosition = Vector3.LerpUnclamped(start, localTarget, k);
                 yield return null;
+                if (!this) yield break;
             }
             transform.localPosition = localTarget;
         }
@@ -149,6 +152,7 @@ namespace DunyaMutfagi.Core
                 if (masked)
                     visual.localScale = Vector3.one * Mathf.Clamp01((revealBelowY - transform.localPosition.y + 0.5f) / revealDistance);
                 yield return null;
+                if (!this) yield break;
             }
             transform.localPosition = localTarget;
             visual.localScale = Vector3.one;
@@ -159,17 +163,20 @@ namespace DunyaMutfagi.Core
         public IEnumerator Pop(float duration, float delay = 0f)
         {
             if (delay > 0f) yield return new WaitForSeconds(delay);
+            if (!this) yield break;
             float grow = duration * 0.4f;
             for (float t = 0; t < grow; t += Time.deltaTime)
             {
                 visual.localScale = Vector3.one * Mathf.Lerp(1f, 1.25f, t / grow);
                 yield return null;
+                if (!this) yield break;
             }
             float shrink = duration - grow;
             for (float t = 0; t < shrink; t += Time.deltaTime)
             {
                 visual.localScale = Vector3.one * Mathf.Lerp(1.25f, 0f, t / shrink);
                 yield return null;
+                if (!this) yield break;
             }
             Destroy(gameObject);
         }
@@ -182,6 +189,7 @@ namespace DunyaMutfagi.Core
                 float k = t / duration;
                 visual.localScale = Vector3.one * (1f + 0.15f * Mathf.Sin(k * Mathf.PI)) * k;
                 yield return null;
+                if (!this) yield break;
             }
             visual.localScale = Vector3.one;
         }
@@ -193,11 +201,13 @@ namespace DunyaMutfagi.Core
             {
                 visual.localScale = Vector3.Lerp(Vector3.one, squashScale, t / half);
                 yield return null;
+                if (!this) yield break;
             }
             for (float t = 0; t < half; t += Time.deltaTime)
             {
                 visual.localScale = Vector3.Lerp(squashScale, Vector3.one, t / half);
                 yield return null;
+                if (!this) yield break;
             }
             visual.localScale = Vector3.one;
         }

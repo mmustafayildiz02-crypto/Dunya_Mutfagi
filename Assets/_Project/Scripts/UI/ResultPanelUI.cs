@@ -1,10 +1,12 @@
+using System.Collections;
+using DunyaMutfagi.Economy;
 using DunyaMutfagi.Gameplay;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace DunyaMutfagi.UI
 {
-    /// <summary>Seviye sonu paneli: "Kazandın!" ya da "Hamle Bitti" + Tekrar butonu.</summary>
+    /// <summary>Seviye sonu paneli: "Kazandın!" + altın ödülü ya da "Hamle Bitti" + kalan can; Tekrar ve Menü.</summary>
     public class ResultPanelUI : MonoBehaviour
     {
         [SerializeField] LevelSession session;
@@ -14,54 +16,77 @@ namespace DunyaMutfagi.UI
         [SerializeField] Button retryButton;
         [Tooltip("Ana menüye dönüş (boş bırakılabilir).")]
         [SerializeField] Button menuButton;
-        [Tooltip("Kazanınca panel, tabak ve şef sevinci görünsün diye bu kadar geç açılır (sn).")]
-        [SerializeField] float winDelay = 1.8f;
+        [Tooltip("Kazanınca panel en az bu kadar geç açılır; tabak ve şef sevinci görünsün (sn).")]
+        [SerializeField] float minWinDelay = 1.8f;
 
         [Header("Metinler")]
         [SerializeField] string winTitle = "KAZANDIN!";
-        [SerializeField] string winSubtitle = "{0} hazır, afiyet olsun!";
+        [SerializeField] string winSubtitle = "{0} hazır, afiyet olsun!\n+{1} altın";
         [SerializeField] string loseTitle = "HAMLE BİTTİ";
-        [SerializeField] string loseSubtitle = "Biraz daha malzeme lazım.";
+        [SerializeField] string loseSubtitle = "Biraz daha malzeme lazım.\nKalan can: {0}";
+        [SerializeField] string retryLabel = "TEKRAR";
+        [SerializeField] string noHeartsLabel = "CAN YOK";
+
+        Text retryText;
+        float wonAt;
 
         void Awake()
         {
             root.SetActive(false);
+            retryText = retryButton.GetComponentInChildren<Text>();
             retryButton.onClick.AddListener(session.Restart);
             if (menuButton != null) menuButton.onClick.AddListener(Flow.GameFlow.LoadMainMenu);
         }
 
-        void OnEnable() => session.StateChanged += OnStateChanged;
-        void OnDisable() => session.StateChanged -= OnStateChanged;
+        void OnEnable()
+        {
+            session.StateChanged += OnStateChanged;
+            session.ResultReady += OnResultReady;
+            session.Restarted += Hide;
+        }
+
+        void OnDisable()
+        {
+            session.StateChanged -= OnStateChanged;
+            session.ResultReady -= OnResultReady;
+            session.Restarted -= Hide;
+        }
 
         void OnStateChanged(LevelState state)
         {
+            if (state == LevelState.Won) wonAt = Time.time;
+        }
+
+        void Hide()
+        {
             StopAllCoroutines();
-            if (state == LevelState.Won && winDelay > 0f)
-                StartCoroutine(ShowAfter(state, winDelay));
-            else
-                Show(state);
-        }
-
-        System.Collections.IEnumerator ShowAfter(LevelState state, float delay)
-        {
             root.SetActive(false);
-            yield return new WaitForSeconds(delay);
-            Show(state);
         }
 
-        void Show(LevelState state)
+        void OnResultReady(LevelState state)
         {
-            root.SetActive(state != LevelState.Playing);
+            StopAllCoroutines();
+            float wait = state == LevelState.Won ? Mathf.Max(0f, minWinDelay - (Time.time - wonAt)) : 0f;
+            StartCoroutine(ShowAfter(state, wait));
+        }
+
+        IEnumerator ShowAfter(LevelState state, float delay)
+        {
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            root.SetActive(true);
             if (state == LevelState.Won)
             {
                 titleText.text = winTitle;
-                subtitleText.text = string.Format(winSubtitle, session.Level.dishName);
+                subtitleText.text = string.Format(winSubtitle, session.Level.dishName, session.LastReward);
             }
-            else if (state == LevelState.Lost)
+            else
             {
                 titleText.text = loseTitle;
-                subtitleText.text = loseSubtitle;
+                subtitleText.text = string.Format(loseSubtitle, PlayerProgress.Hearts);
             }
+            bool canRetry = session.CanRestart;
+            retryButton.interactable = canRetry;
+            if (retryText != null) retryText.text = canRetry ? retryLabel : noHeartsLabel;
         }
     }
 }

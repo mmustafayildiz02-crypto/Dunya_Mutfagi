@@ -36,8 +36,17 @@ namespace DunyaMutfagi.Kitchen
 
         public Transform FlyTarget => flyTarget;
 
-        void OnEnable() => session.StateChanged += OnStateChanged;
-        void OnDisable() => session.StateChanged -= OnStateChanged;
+        void OnEnable()
+        {
+            session.StateChanged += OnStateChanged;
+            session.Restarted += Build;
+        }
+
+        void OnDisable()
+        {
+            session.StateChanged -= OnStateChanged;
+            session.Restarted -= Build;
+        }
 
         void Start() => Build();
 
@@ -147,8 +156,7 @@ namespace DunyaMutfagi.Kitchen
 
         void OnStateChanged(LevelState state)
         {
-            if (state == LevelState.Playing) Build();
-            else if (state == LevelState.Won) StartCoroutine(WinSequence());
+            if (state == LevelState.Won) StartCoroutine(WinSequence());
         }
 
         IEnumerator WinSequence()

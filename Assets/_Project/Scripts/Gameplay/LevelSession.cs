@@ -1,16 +1,25 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using DunyaMutfagi.Core;
 using DunyaMutfagi.Data;
+using DunyaMutfagi.Economy;
 using UnityEngine;
 
 namespace DunyaMutfagi.Gameplay
 {
-    public enum LevelState { Playing, Won, Lost }
+    public enum LevelState
+    {
+        Playing,
+        /// <summary>Hamle bitti, hedef tamamlanmadı: +5 hamle teklifi bekleniyor.</summary>
+        OutOfMoves,
+        Won,
+        Lost,
+    }
 
     /// <summary>
-    /// Bir seviyenin oyun içi durumu: kalan hamle, hedef ilerlemesi, kazanma/kaybetme.
-    /// BoardController olaylarını dinler; karar, taşlar tamamen durulunca verilir.
+    /// Bir seviyenin oyun içi durumu: kalan hamle, hedef ilerlemesi, kazanma/kaybetme,
+    /// +5 hamle teklifi, kazanma bonusu ve ödül (GDD 6). Karar, taşlar tamamen durulunca verilir.
     /// </summary>
     public class LevelSession : MonoBehaviour
     {
@@ -24,17 +33,26 @@ namespace DunyaMutfagi.Gameplay
         }
 
         [SerializeField] BoardController board;
+        [Tooltip("Kazanma bonusu başlamadan önce tabak ve şefin sevinmesi için bekleme (sn).")]
+        [SerializeField] float bonusStartDelay = 0.6f;
 
         /// <summary>Hamle ya da hedef sayıları değiştiğinde (UI yenilemesi için).</summary>
         public event Action Changed;
 
-        /// <summary>Seviye Kazanıldı / Kaybedildi durumuna geçtiğinde.</summary>
+        /// <summary>Durum değiştiğinde (Playing / OutOfMoves / Won / Lost).</summary>
         public event Action<LevelState> StateChanged;
+
+        /// <summary>Seviye baştan başlatıldığında (tabak, hedefler vb. yeniden kurulur).</summary>
+        public event Action Restarted;
+
+        /// <summary>Sonuç paneli gösterilmeye hazır (kazanınca bonus ve ödülden sonra).</summary>
+        public event Action<LevelState> ResultReady;
 
         public BoardController Board => board;
         public LevelData Level => board != null ? board.Level : null;
         public LevelState State { get; private set; }
         public int MovesLeft { get; private set; }
+        public int LastReward { get; private set; }
         public IReadOnlyList<GoalProgress> Goals => goals;
         public bool AllGoalsComplete => goals.TrueForAll(g => g.IsComplete);
 
@@ -62,6 +80,7 @@ namespace DunyaMutfagi.Gameplay
         {
             goals.Clear();
             State = LevelState.Playing;
+            LastReward = 0;
             var level = Level;
             if (level == null) return;
 
@@ -70,14 +89,47 @@ namespace DunyaMutfagi.Gameplay
                 goals.Add(new GoalProgress { Ingredient = g.ingredient, Target = g.amount });
         }
 
+        /// <summary>Seviyeyi tekrar oynamak için can gerekir.</summary>
+        public bool CanRestart => PlayerProgress.Hearts > 0;
+
         /// <summary>Seviyeyi baştan başlatır (yeni tahta, hamle ve hedefler sıfırlanır).</summary>
         public void Restart()
         {
+            if (!CanRestart) return;
+            StopAllCoroutines();
             ResetState();
             board.ResetBoard();
+            Restarted?.Invoke();
             Changed?.Invoke();
             StateChanged?.Invoke(State);
         }
+
+        // ---------- +5 Hamle teklifi ----------
+
+        public int ExtraMovesPrice => PlayerProgress.Config.extraMovesPrice;
+        public int ExtraMovesAmount => PlayerProgress.Config.extraMovesAmount;
+        public bool CanBuyExtraMoves => State == LevelState.OutOfMoves && PlayerProgress.CanAfford(ExtraMovesPrice);
+
+        public bool BuyExtraMoves()
+        {
+            if (State != LevelState.OutOfMoves || !PlayerProgress.TrySpend(ExtraMovesPrice)) return false;
+            MovesLeft += ExtraMovesAmount;
+            State = LevelState.Playing;
+            board.InputEnabled = true;
+            Changed?.Invoke();
+            StateChanged?.Invoke(State);
+            return true;
+        }
+
+        public void DeclineExtraMoves()
+        {
+            if (State != LevelState.OutOfMoves) return;
+            PlayerProgress.LoseHeart();
+            SetState(LevelState.Lost);
+            ResultReady?.Invoke(LevelState.Lost);
+        }
+
+        // ---------- Tahta olayları ----------
 
         void OnMoveUsed()
         {
@@ -105,8 +157,32 @@ namespace DunyaMutfagi.Gameplay
         {
             if (State != LevelState.Playing) return;
 
-            if (AllGoalsComplete) SetState(LevelState.Won);
-            else if (MovesLeft <= 0) SetState(LevelState.Lost);
+            if (AllGoalsComplete)
+            {
+                SetState(LevelState.Won);
+                StartCoroutine(WinRoutine());
+            }
+            else if (MovesLeft <= 0)
+            {
+                SetState(LevelState.OutOfMoves);
+            }
+        }
+
+        /// <summary>Kalan hamleler güçlendiriciye dönüşüp patlar, sonra ödül verilir (GDD 6).</summary>
+        IEnumerator WinRoutine()
+        {
+            int movesLeft = MovesLeft;
+            yield return new WaitForSeconds(bonusStartDelay);
+            if (movesLeft > 0)
+            {
+                yield return board.PlayBonus(movesLeft, () => { MovesLeft = Mathf.Max(0, MovesLeft - 1); Changed?.Invoke(); });
+            }
+
+            var config = PlayerProgress.Config;
+            LastReward = config.winBaseReward + config.rewardPerMoveLeft * movesLeft;
+            PlayerProgress.AddCoins(LastReward);
+            PlayerProgress.MarkCompleted(Level);
+            ResultReady?.Invoke(LevelState.Won);
         }
 
         void SetState(LevelState state)

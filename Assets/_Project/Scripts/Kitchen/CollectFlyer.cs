@@ -27,18 +27,17 @@ namespace DunyaMutfagi.Kitchen
         void OnEnable()
         {
             session.Board.TileCollected += OnTileCollected;
-            session.StateChanged += OnStateChanged;
+            session.Restarted += OnRestarted;
         }
 
         void OnDisable()
         {
             session.Board.TileCollected -= OnTileCollected;
-            session.StateChanged -= OnStateChanged;
+            session.Restarted -= OnRestarted;
         }
 
-        void OnStateChanged(LevelState state)
+        void OnRestarted()
         {
-            if (state != LevelState.Playing) return;
             // Tekrar: yoldaki parçaları temizle
             StopAllCoroutines();
             foreach (var f in flyers) if (f != null) Destroy(f);

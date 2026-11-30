@@ -28,6 +28,8 @@ namespace DunyaMutfagi.Core
         [SerializeField] float appearDuration = 0.2f;
         [Tooltip("Güçlendirici patlamasında merkezden uzaklaştıkça eklenen gecikme (sn/hücre).")]
         [SerializeField] float blastDelayPerCell = 0.03f;
+        [Tooltip("Kazanma bonusunda her hamlenin güçlendiriciye dönüşme aralığı (sn).")]
+        [SerializeField] float bonusConvertInterval = 0.12f;
 
         [Header("Rastgelelik")]
         [Tooltip("0 = her oyunda farklı tahta. Test için sabit bir sayı verilebilir.")]
@@ -78,6 +80,72 @@ namespace DunyaMutfagi.Core
             }
             rng = randomSeed == 0 ? new System.Random() : new System.Random(randomSeed);
             BuildBoard();
+            PlaceStartingBoosters(Flow.GameFlow.StartingBoosters);
+            Flow.GameFlow.ConsumeStartingBoosters();
+        }
+
+        /// <summary>Satın alınmış başlangıç güçlendiricilerini rastgele normal taşların yerine koyar (GDD 6).</summary>
+        void PlaceStartingBoosters(IReadOnlyList<SpecialKind> boosters)
+        {
+            if (boosters == null || boosters.Count == 0) return;
+            var candidates = new List<Vector2Int>();
+            foreach (var p in Board.AllCells())
+                if (Board.GetSpecial(p) == SpecialKind.None) candidates.Add(p);
+
+            foreach (var kind in boosters)
+            {
+                if (candidates.Count == 0) break;
+                int i = rng.Next(candidates.Count);
+                var p = candidates[i];
+                candidates.RemoveAt(i);
+                var placed = kind.IsKnife()
+                    ? (rng.Next(2) == 0 ? SpecialKind.KnifeHorizontal : SpecialKind.KnifeVertical)
+                    : kind;
+                if (placed == SpecialKind.Hat) Board[p] = Board.NoColor;
+                Board.SetSpecial(p, placed);
+                ReplaceTile(p);
+            }
+        }
+
+        /// <summary>
+        /// Kazanma bonusu (GDD 6): kalan her hamle rastgele bir taşı Bıçak ya da Tencereye çevirir,
+        /// sonra hepsi zincirleme patlar. Her dönüşümde onMoveConverted çağrılır (hamle sayacı için).
+        /// </summary>
+        public IEnumerator PlayBonus(int movesLeft, Action onMoveConverted = null)
+        {
+            IsBusy = true;
+            InputEnabled = false;
+
+            var candidates = new List<Vector2Int>();
+            foreach (var p in Board.AllCells())
+                if (Board.GetSpecial(p) == SpecialKind.None && Board[p] >= 0) candidates.Add(p);
+
+            var converted = new HashSet<Vector2Int>();
+            for (int i = 0; i < movesLeft && candidates.Count > 0; i++)
+            {
+                int idx = rng.Next(candidates.Count);
+                var p = candidates[idx];
+                candidates.RemoveAt(idx);
+                var roll = rng.Next(3);
+                var kind = roll == 0 ? SpecialKind.Pot : roll == 1 ? SpecialKind.KnifeHorizontal : SpecialKind.KnifeVertical;
+                Board.SetSpecial(p, kind);
+                ReplaceTile(p);
+                converted.Add(p);
+                onMoveConverted?.Invoke();
+                yield return new WaitForSeconds(bonusConvertInterval);
+            }
+
+            // Tahtada kalan diğer güçlendiriciler de patlasın
+            foreach (var p in Board.AllCells())
+                if (Board.GetSpecial(p) != SpecialKind.None) converted.Add(p);
+
+            yield return new WaitForSeconds(appearDuration);
+            if (converted.Count > 0)
+            {
+                yield return ClearRoutine(converted, new List<SpecialSpawn>(), new HashSet<Vector2Int>(), blastCenter: null);
+                yield return ResolveCascade(null, null);
+            }
+            IsBusy = false;
         }
 
         // ---------- Kurulum ----------

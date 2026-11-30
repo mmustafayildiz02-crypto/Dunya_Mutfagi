@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45d96131ecf219746bf4778fa9c8b462, type: 3}
   m_Name: Level_TR_Manti
   m_EditorClassIdentifier: Assembly-CSharp::DunyaMutfagi.Data.LevelData
+  id: TR_Manti
   country: "T\xFCrkiye"
   dishName: "Mant\u0131"
   dish: {fileID: 11400000, guid: 3462ffa506b5521438236e74b3fc0004, type: 2}

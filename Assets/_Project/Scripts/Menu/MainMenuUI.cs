@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using DunyaMutfagi.Data;
+using DunyaMutfagi.Economy;
 using DunyaMutfagi.Flow;
 using UnityEngine;
 using UnityEngine.UI;
@@ -43,6 +44,13 @@ namespace DunyaMutfagi.Menu
         [SerializeField] Text infoIngredients;
         [SerializeField] Button playButton;
         [SerializeField] Button infoBack;
+        [SerializeField] BoosterPickerUI boosterPicker;
+        [SerializeField] Text playWarning;
+
+        [Header("Mağaza ve sekmeler")]
+        [SerializeField] ShopPanelUI shop;
+        [SerializeField] Button shopTab;
+        [SerializeField] Button globeTab;
 
         /// <summary>Türkçe büyük harf (i → İ, ı → I); cihazın kültür ayarından bağımsız.</summary>
         static string ToUpperTr(string s) => s.Replace('i', 'İ').ToUpperInvariant();
@@ -60,7 +68,26 @@ namespace DunyaMutfagi.Menu
             countryBack.onClick.AddListener(ShowHome);
             dishBack.onClick.AddListener(() => OpenContinent(continentIndex));
             infoBack.onClick.AddListener(() => OpenCountry(countryIndex));
-            playButton.onClick.AddListener(() => { if (selectedLevel != null) GameFlow.LoadGame(selectedLevel); });
+            playButton.onClick.AddListener(OnPlay);
+            shopTab.onClick.AddListener(shop.Open);
+            globeTab.onClick.AddListener(shop.Close);
+        }
+
+        void OnPlay()
+        {
+            if (selectedLevel == null) return;
+            if (PlayerProgress.Hearts <= 0)
+            {
+                playWarning.text = "Canın kalmadı! Mağazadan doldurabilir ya da bekleyebilirsin.";
+                shop.Open();
+                return;
+            }
+            if (!boosterPicker.TryPurchase())
+            {
+                playWarning.text = "Seçtiğin güçlendiriciler için altının yetmiyor.";
+                return;
+            }
+            GameFlow.LoadGame(selectedLevel, boosterPicker.Selected);
         }
 
         void OnEnable()
@@ -120,9 +147,9 @@ namespace DunyaMutfagi.Menu
             for (int i = 0; i < continent.countries.Count; i++)
             {
                 var country = continent.countries[i];
-                int open = country.dishes.FindAll(d => d.level != null).Count;
+                int done = country.dishes.FindAll(d => PlayerProgress.IsCompleted(d.level)).Count;
                 int ci = i;
-                AddItem(countryList, country.name, $"{open}/{country.dishes.Count} tarif açık", country.flagColor, false, () => OpenCountry(ci));
+                AddItem(countryList, country.name, $"{done}/{country.dishes.Count} tarif tamamlandı", country.flagColor, false, () => OpenCountry(ci));
             }
         }
 
@@ -134,11 +161,15 @@ namespace DunyaMutfagi.Menu
             dishTitle.text = ToUpperTr(country.name);
 
             ClearItems();
-            foreach (var dish in country.dishes)
+            for (int i = 0; i < country.dishes.Count; i++)
             {
-                bool locked = dish.level == null;
-                var d = dish;
-                AddItem(dishList, dish.name, locked ? "Yakında" : "Oyna", country.flagColor, locked, () => OpenInfo(d, country));
+                var d = country.dishes[i];
+                string status;
+                bool locked;
+                if (d.level == null) { status = "Yakında"; locked = true; }
+                else if (!PlayerProgress.IsDishUnlocked(country, i)) { status = "Önceki tarifi tamamla"; locked = true; }
+                else { status = PlayerProgress.IsCompleted(d.level) ? "Tamamlandı ✓  Tekrar oyna" : "Oyna"; locked = false; }
+                AddItem(dishList, d.name, status, country.flagColor, locked, () => OpenInfo(d, country));
             }
         }
 
@@ -150,6 +181,8 @@ namespace DunyaMutfagi.Menu
             infoCountry.text = country.name;
             infoHistory.text = selectedLevel.history;
             infoIngredients.text = "Malzemeler: " + string.Join(", ", selectedLevel.keyIngredients);
+            playWarning.text = "";
+            boosterPicker.ResetSelection();
         }
 
         void AddItem(Transform parent, string title, string subtitle, Color color, bool locked, System.Action onClick)

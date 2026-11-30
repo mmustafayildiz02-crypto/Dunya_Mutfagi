@@ -1,0 +1,18 @@
+using System;
+using System.Collections.Generic;
+
+namespace DunyaMutfagi.Save
+{
+    /// <summary>Cihazda saklanan oyuncu ilerlemesi (JSON).</summary>
+    [Serializable]
+    public class SaveData
+    {
+        public int version = 1;
+        public int coins;
+        public int hearts;
+        /// <summary>Bir sonraki canın dolum sayacının başladığı an (UTC tick). 0 = canlar dolu.</summary>
+        public long heartTimerStartUtcTicks;
+        /// <summary>Kazanılmış seviyelerin kimlikleri (LevelData.id).</summary>
+        public List<string> completedLevels = new List<string>();
+    }
+}
