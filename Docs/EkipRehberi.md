@@ -116,6 +116,7 @@ Genel kurallar (GDD 2 ve 8):
 - Kıta materyalinde **Emission açık** olmalı ve emission rengi tam siyah olmamalı (ör. 0,004). Aksi halde URP emission'ı kapatır ve odaktaki kıtanın parlaması görünmez.
 - Minyatür simgeler (`CountryPins/MiniDish_*`, `Landmark_Eyfel`, `Landmark_Piramit`) ve bulutlar (`Globe/Clouds`) da yer tutucu; yerlerine modeller konur.
 - Kıta merkezleri ve ülke konumları `World.asset` içinde enlem/boylam olarak tutulur.
+- **Ülke simgeleri elle eklenir:** Her ülke için `CountryPins` altında bir `Pin_<Ülke>` (iğne) ve ülkenin ilk yemeğinin `MiniDish_<Yemek>` minyatürü var. Bunlar `World.asset`'ten otomatik oluşmaz; yeni ülke eklenince ikisi de elle eklenmeli. Konum: ülkenin enlem/boylamı, küre merkezinden 1,72 birim uzakta, yerel +Y yüzeyden dışarı bakar (`WorldData.LatLonToDirection`). Minyatür, iğneden ~6–7° uzağa konur. Bugün 6 ülkenin hepsinde var.
 
 ### 2.6 Diğer
 - Kesme tahtası: `Game › Board/CuttingBoard` (8,6 × 8,6 birim, 12° geriye yatık). Yer tutucu: yuvarlak köşeli, ön kenarı pahlı `Models/Placeholders/Mesh_CuttingBoard` ve `Textures/T_CuttingBoard.png` (ahşap damarı, 8×8 açık-koyu dama, hücre arası oluklar, koyu kenar). Ön yüz yerel z = −0,15'te; bu, taşların oturduğu yüzeydir.
