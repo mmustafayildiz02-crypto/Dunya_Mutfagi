@@ -1,3 +1,4 @@
+using TMPro;
 using DunyaMutfagi.Gameplay;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,7 +9,7 @@ namespace DunyaMutfagi.UI
     public class GoalItemUI : MonoBehaviour
     {
         [SerializeField] Image icon;
-        [SerializeField] Text countText;
+        [SerializeField] TMP_Text countText;
         [SerializeField] GameObject doneMark;
 
         [Header("Zıplama")]
@@ -30,6 +31,8 @@ namespace DunyaMutfagi.UI
             if (goal.Ingredient.icon != null)
             {
                 icon.sprite = goal.Ingredient.icon;
+                icon.type = Image.Type.Simple; // şablondaki yuvarlak kare 9-slice; ikon olduğu gibi çizilsin
+                icon.preserveAspect = true;
                 icon.color = Color.white;
             }
             else

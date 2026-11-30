@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 442a3480382e9e740a8d2417fbd097e9, type: 3}
+  m_Name: Dish_IN_TikkaMasala
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.DishData
+  dishName: Tikka Masala
+  layers:
+  - name: Masala sosu
+    prefab: {fileID: 6166127593256030778, guid: fc014934067cbe343a61f4973a601015, type: 3}
+    mode: 1
+    drivenBy: {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+  - name: Krema
+    prefab: {fileID: 2591761616861875403, guid: 5b511705535301946839be9baea69d1b, type: 3}
+    mode: 0
+    drivenBy: {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
+  - name: "Naan ve ki\u015Fni\u015F"
+    prefab: {fileID: 2447626650869683508, guid: 301a5de0208007a4f8202842d89150bb, type: 3}
+    mode: 2
+    drivenBy: {fileID: 0}

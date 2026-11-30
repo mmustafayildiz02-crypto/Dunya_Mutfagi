@@ -1,3 +1,4 @@
+using TMPro;
 using System.Collections;
 using DunyaMutfagi.Core;
 using DunyaMutfagi.Economy;
@@ -21,7 +22,7 @@ namespace DunyaMutfagi.Gameplay
         [Header("UI")]
         [SerializeField] RectTransform canvasRect;
         [SerializeField] GameObject root;
-        [SerializeField] Text bubbleText;
+        [SerializeField] TMP_Text bubbleText;
         [SerializeField] RectTransform hand;
         [Tooltip("Hedef paneli; ikinci adımda el buraya işaret eder.")]
         [SerializeField] RectTransform goalsPanel;

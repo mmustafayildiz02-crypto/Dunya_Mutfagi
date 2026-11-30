@@ -16,4 +16,4 @@ MonoBehaviour:
   displayName: "M\u0131s\u0131r"
   placeholderColor: {r: 0.95, g: 0.5, b: 0, a: 1}
   modelPrefab: {fileID: 1849437671326575769, guid: 82f6a201c0d34864dbea050319bf514e, type: 3}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1b96aa00ffb74ad42a4a659b7d6b618f, type: 3}

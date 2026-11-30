@@ -172,6 +172,22 @@ namespace DunyaMutfagi.Economy
             return IsCompleted(country.dishes[index - 1].level);
         }
 
+        /// <summary>Ülkenin hazır olan (seviyesi atanmış) bütün tarifleri tamamlandı mı?</summary>
+        public static bool IsCountryCompleted(WorldData.Country country) =>
+            country.dishes.TrueForAll(d => d.level == null || IsCompleted(d.level));
+
+        /// <summary>
+        /// Ülkeler sırayla açılır (WorldData.CountriesInOrder): ilk ülke hep açıktır, diğerleri bir önceki ülke
+        /// bitince açılır. Daha önce tarif tamamlanmış bir ülke (eski kayıtlar) kilitlenmez.
+        /// </summary>
+        public static bool IsCountryUnlocked(WorldData world, WorldData.Country country)
+        {
+            var previous = world.PreviousCountry(country);
+            if (previous == null) return true;
+            if (IsCountryCompleted(previous)) return true;
+            return country.dishes.Exists(d => d.level != null && IsCompleted(d.level));
+        }
+
         // ---------- Eğitim ----------
 
         public static bool TutorialDone

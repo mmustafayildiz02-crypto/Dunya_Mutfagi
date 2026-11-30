@@ -1,3 +1,4 @@
+using TMPro;
 using DunyaMutfagi.Economy;
 using DunyaMutfagi.Gameplay;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace DunyaMutfagi.UI
         public class ToggleRow
         {
             public Button button;
-            public Text text;
+            public TMP_Text text;
             public Image background;
             public string label;
         }

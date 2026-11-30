@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d96131ecf219746bf4778fa9c8b462, type: 3}
+  m_Name: Level_IN_Samosa
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.LevelData
+  id: IN_Samosa
+  country: Hindistan
+  dishName: Samosa
+  dish: {fileID: 11400000, guid: 6f84591115e3c2e49bcbcb244ed466c3, type: 2}
+  history: "Orta Asya'dan ticaret yollar\u0131yla Hindistan'a ula\u015Fan ve bug\xFCn sokak lezzetlerinin simgesi olan, \xFC\xE7gen bi\xE7imli k\u0131zarm\u0131\u015F bir hamur i\u015Fidir. \u0130nce a\xE7\u0131lan hamur koni \u015Feklinde katlan\u0131r; i\xE7ine kimyon ve garam masalayla tatland\u0131r\u0131lm\u0131\u015F patates, bezelye ve so\u011Fan doldurulur. Kenarlar\u0131 kapat\u0131l\u0131p alt\u0131n rengini alana dek k\u0131zart\u0131l\u0131r; nane ya da demirhindi sosuyla s\u0131cak servis edilir."
+  keyIngredients:
+  - Hamur
+  - Patates ve bezelye
+  - Kimyon, garam masala
+  - Nane sosu
+  width: 8
+  height: 8
+  moves: 20
+  ingredients:
+  - {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+  - {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
+  - {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
+  - {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
+  goals:
+  - ingredient: {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+    amount: 45
+  - ingredient: {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
+    amount: 35

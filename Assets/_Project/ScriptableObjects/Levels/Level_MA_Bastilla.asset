@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d96131ecf219746bf4778fa9c8b462, type: 3}
+  m_Name: Level_MA_Bastilla
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.LevelData
+  id: MA_Bastilla
+  country: Fas
+  dishName: Bastilla
+  dish: {fileID: 11400000, guid: 3ea2002569df5db4b924433aa6fa17bc, type: 2}
+  history: "End\xFCl\xFCs'ten Fas'a ta\u015F\u0131nan, tatl\u0131 ile tuzluyu birle\u015Ftiren kat kat bir b\xF6re\u011Fe benzer. \u0130nce yufka (warqa) katlar\u0131n\u0131n aras\u0131na tar\xE7\u0131n ve safranla pi\u015Firilmi\u015F tavuk ya da g\xFCvercin eti, yumurta ve kavrulmu\u015F badem yerle\u015Ftirilir. F\u0131r\u0131nda \xE7\u0131t\u0131r olana dek pi\u015Firilen bastillan\u0131n \xFCzeri pudra \u015Fekeri ve tar\xE7\u0131nla s\xFCslenir."
+  keyIngredients:
+  - Yufka
+  - Tavuk
+  - Badem
+  - "Tar\xE7\u0131n"
+  width: 8
+  height: 8
+  moves: 19
+  ingredients:
+  - {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+  - {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+  - {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
+  - {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
+  goals:
+  - ingredient: {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+    amount: 55
+  - ingredient: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+    amount: 50
+  - ingredient: {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
+    amount: 45

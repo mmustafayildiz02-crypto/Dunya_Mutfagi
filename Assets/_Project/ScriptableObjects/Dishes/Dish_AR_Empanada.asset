@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 442a3480382e9e740a8d2417fbd097e9, type: 3}
+  m_Name: Dish_AR_Empanada
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.DishData
+  dishName: Empanada
+  layers:
+  - name: Empanadalar
+    prefab: {fileID: 7009497860755248863, guid: 746108b66b69b2141bf4a4491e8dc72a, type: 3}
+    mode: 0
+    drivenBy: {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+  - name: "K\u0131ymal\u0131 i\xE7"
+    prefab: {fileID: 5086077134229464461, guid: 6d3ef1a7822e28a48a04d12d081c316e, type: 3}
+    mode: 1
+    drivenBy: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+  - name: Chimichurri
+    prefab: {fileID: 521170701245629033, guid: 22c7f61f30c1a1144ab4e120c712f196, type: 3}
+    mode: 2
+    drivenBy: {fileID: 0}

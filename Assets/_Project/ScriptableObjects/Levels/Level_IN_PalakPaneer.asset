@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d96131ecf219746bf4778fa9c8b462, type: 3}
+  m_Name: Level_IN_PalakPaneer
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.LevelData
+  id: IN_PalakPaneer
+  country: Hindistan
+  dishName: Palak Paneer
+  dish: {fileID: 11400000, guid: a91c09a528ea51143b3315bc44600cfb, type: 2}
+  history: "Kuzey Hindistan'\u0131n, \xF6zellikle Pencap b\xF6lgesinin sevilen vejetaryen yeme\u011Fidir. Ha\u015Flan\u0131p p\xFCre h\xE2line getirilen \u0131spanak; so\u011Fan, sar\u0131msak, zencefil ve baharatlarla pi\u015Firilir. \u0130\xE7ine k\xFCp k\xFCp do\u011Franm\u0131\u015F, \u0131s\u0131t\u0131nca erimeyen taze bir Hint peyniri olan paneer eklenir; \xFCzerine krema gezdirilip roti ya da naanla servis edilir."
+  keyIngredients:
+  - Ispanak
+  - Paneer peyniri
+  - Krema
+  - Zencefil ve baharat
+  width: 8
+  height: 8
+  moves: 19
+  ingredients:
+  - {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
+  - {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
+  - {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
+  - {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
+  goals:
+  - ingredient: {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
+    amount: 55
+  - ingredient: {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
+    amount: 50
+  - ingredient: {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
+    amount: 45

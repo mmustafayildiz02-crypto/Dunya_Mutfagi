@@ -1,3 +1,4 @@
+using TMPro;
 using DunyaMutfagi.Gameplay;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -15,7 +16,7 @@ namespace DunyaMutfagi.UI
         [SerializeField] GamePause pause;
         [SerializeField] Button openButton;
         [SerializeField] GameObject root;
-        [SerializeField] Text warningText;
+        [SerializeField] TMP_Text warningText;
         [SerializeField] Button resumeButton;
         [SerializeField] Button restartButton;
         [SerializeField] Button menuButton;

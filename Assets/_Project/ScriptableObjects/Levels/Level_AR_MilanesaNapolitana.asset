@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d96131ecf219746bf4778fa9c8b462, type: 3}
+  m_Name: Level_AR_MilanesaNapolitana
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.LevelData
+  id: AR_MilanesaNapolitana
+  country: Arjantin
+  dishName: Milanesa Napolitana
+  dish: {fileID: 11400000, guid: 8e773fb191131e6409e8e2129aa80256, type: 2}
+  history: "\u0130nce d\xF6v\xFCl\xFCp galeta ununa bulanarak k\u0131zart\u0131lan etin (milanesa) Buenos Aires'te do\u011Fmu\u015F bir yorumudur. Ad\u0131n\u0131 \u0130talya'n\u0131n Napoli kentinden de\u011Fil, onu ilk sundu\u011Fu anlat\u0131lan 'N\xE1poli' adl\u0131 bir restorandan ald\u0131\u011F\u0131 s\xF6ylenir. K\u0131zarm\u0131\u015F etin \xFCzerine domates sosu, jambon ve mozzarella konup f\u0131r\u0131nda peynir eriyene dek pi\u015Firilir; genellikle patates k\u0131zartmas\u0131yla servis edilir."
+  keyIngredients:
+  - Dana eti
+  - Galeta unu
+  - Domates sosu
+  - Mozzarella
+  width: 8
+  height: 8
+  moves: 19
+  ingredients:
+  - {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+  - {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+  - {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
+  - {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+  goals:
+  - ingredient: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+    amount: 55
+  - ingredient: {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+    amount: 50
+  - ingredient: {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
+    amount: 45

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d96131ecf219746bf4778fa9c8b462, type: 3}
+  m_Name: Level_AR_Empanada
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.LevelData
+  id: AR_Empanada
+  country: Arjantin
+  dishName: Empanada
+  dish: {fileID: 11400000, guid: 9909e9dfd3429dc4fb3e01d1d1caa7d2, type: 2}
+  history: "\u0130spanya'dan Latin Amerika'ya ge\xE7en ve Arjantin'de her b\xF6lgenin kendine \xF6zg\xFC tarifi olan, yar\u0131m ay bi\xE7iminde dolgulu bir hamur i\u015Fidir. En bilineni k\u0131yma, so\u011Fan, k\u0131rm\u0131z\u0131 biber, kimyon, ha\u015Flanm\u0131\u015F yumurta ve zeytinle doldurulur. Kenarlar\u0131 elle k\u0131vr\u0131larak (repulgue) kapat\u0131l\u0131r; f\u0131r\u0131nda ya da k\u0131zart\u0131larak pi\u015Firilir."
+  keyIngredients:
+  - Hamur
+  - "K\u0131yma"
+  - "So\u011Fan ve biber"
+  - Kimyon
+  width: 8
+  height: 8
+  moves: 22
+  ingredients:
+  - {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+  - {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+  - {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
+  - {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
+  goals:
+  - ingredient: {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+    amount: 55
+  - ingredient: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+    amount: 45

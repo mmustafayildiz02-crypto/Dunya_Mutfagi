@@ -1,3 +1,4 @@
+using TMPro;
 using System.Collections.Generic;
 using DunyaMutfagi.Gameplay;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace DunyaMutfagi.UI
     public class TopBarUI : MonoBehaviour
     {
         [SerializeField] LevelSession session;
-        [SerializeField] Text movesText;
+        [SerializeField] TMP_Text movesText;
         [SerializeField] Transform goalContainer;
         [SerializeField] GoalItemUI goalItemTemplate;
         [SerializeField] Button pauseButton;

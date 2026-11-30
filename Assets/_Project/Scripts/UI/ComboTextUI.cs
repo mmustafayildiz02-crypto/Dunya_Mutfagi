@@ -1,3 +1,4 @@
+using TMPro;
 using System.Collections;
 using DunyaMutfagi.Core;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace DunyaMutfagi.UI
     public class ComboTextUI : MonoBehaviour
     {
         [SerializeField] BoardController board;
-        [SerializeField] Text label;
+        [SerializeField] TMP_Text label;
 
         [Tooltip("Zincirin kaçıncı dalgasında hangi yazı çıkar: [0] = 2. dalga, [1] = 3. dalga... " +
                  "Zincir daha uzunsa son yazı kullanılır. İlk dalga (normal eşleşme) yazı göstermez.")]

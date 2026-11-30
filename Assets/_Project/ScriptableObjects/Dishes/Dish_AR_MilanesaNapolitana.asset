@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 442a3480382e9e740a8d2417fbd097e9, type: 3}
+  m_Name: Dish_AR_MilanesaNapolitana
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.DishData
+  dishName: Milanesa Napolitana
+  layers:
+  - name: Pane et
+    prefab: {fileID: 4559014754168079063, guid: f834a3e554e9f72458a8837a62fc63e0, type: 3}
+    mode: 0
+    drivenBy: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
+  - name: Domates sosu
+    prefab: {fileID: 3920055074134436771, guid: a7024060a3b7ce14e8691b1ba1afb8aa, type: 3}
+    mode: 1
+    drivenBy: {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+  - name: "Mozzarella ve fesle\u011Fen"
+    prefab: {fileID: 1636662745290605268, guid: 43e11353ef81d4f4193fdc7bd05db4fa, type: 3}
+    mode: 2
+    drivenBy: {fileID: 0}

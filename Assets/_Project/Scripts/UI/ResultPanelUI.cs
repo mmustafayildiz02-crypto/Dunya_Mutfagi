@@ -1,3 +1,4 @@
+using TMPro;
 using System.Collections;
 using DunyaMutfagi.Economy;
 using DunyaMutfagi.Gameplay;
@@ -11,8 +12,8 @@ namespace DunyaMutfagi.UI
     {
         [SerializeField] LevelSession session;
         [SerializeField] GameObject root;
-        [SerializeField] Text titleText;
-        [SerializeField] Text subtitleText;
+        [SerializeField] TMP_Text titleText;
+        [SerializeField] TMP_Text subtitleText;
         [SerializeField] Button retryButton;
         [Tooltip("Ana menüye dönüş (boş bırakılabilir).")]
         [SerializeField] Button menuButton;
@@ -27,13 +28,13 @@ namespace DunyaMutfagi.UI
         [SerializeField] string retryLabel = "TEKRAR";
         [SerializeField] string noHeartsLabel = "CAN YOK";
 
-        Text retryText;
+        TMP_Text retryText;
         float wonAt;
 
         void Awake()
         {
             root.SetActive(false);
-            retryText = retryButton.GetComponentInChildren<Text>();
+            retryText = retryButton.GetComponentInChildren<TMP_Text>();
             retryButton.onClick.AddListener(session.Restart);
             if (menuButton != null) menuButton.onClick.AddListener(Flow.GameFlow.LoadMainMenu);
         }

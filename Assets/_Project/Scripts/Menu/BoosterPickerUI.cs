@@ -1,3 +1,4 @@
+using TMPro;
 using System.Collections.Generic;
 using DunyaMutfagi.Core;
 using DunyaMutfagi.Economy;
@@ -18,12 +19,12 @@ namespace DunyaMutfagi.Menu
             public SpecialKind kind;
             public string label;
             public Button button;
-            public Text text;
+            public TMP_Text text;
             public Image background;
         }
 
         [SerializeField] List<Option> options = new List<Option>();
-        [SerializeField] Text totalText;
+        [SerializeField] TMP_Text totalText;
         [SerializeField] Color normalColor = Color.white;
         [SerializeField] Color selectedColor = new Color(0.95f, 0.76f, 0.3f);
 

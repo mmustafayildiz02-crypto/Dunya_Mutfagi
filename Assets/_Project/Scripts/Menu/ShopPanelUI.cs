@@ -1,3 +1,4 @@
+using TMPro;
 using DunyaMutfagi.Economy;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,9 +9,9 @@ namespace DunyaMutfagi.Menu
     public class ShopPanelUI : MonoBehaviour
     {
         [SerializeField] GameObject root;
-        [SerializeField] Text coinsText;
+        [SerializeField] TMP_Text coinsText;
         [SerializeField] Button refillButton;
-        [SerializeField] Text refillText;
+        [SerializeField] TMP_Text refillText;
         [SerializeField] Button closeButton;
 
         [SerializeField] string refillLabel = "CANLARI DOLDUR  ({0} altın)";

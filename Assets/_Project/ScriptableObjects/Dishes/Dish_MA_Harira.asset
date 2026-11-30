@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 442a3480382e9e740a8d2417fbd097e9, type: 3}
+  m_Name: Dish_MA_Harira
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.DishData
+  dishName: Harira
+  layers:
+  - name: "Domates \xE7orbas\u0131"
+    prefab: {fileID: 4128175367282428605, guid: 0f7f736a30f48464db37d9d1b17f87d0, type: 3}
+    mode: 1
+    drivenBy: {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+  - name: "Maydanoz ve ki\u015Fni\u015F"
+    prefab: {fileID: 298164434835768957, guid: fd4e4018d190d18419778cf13eb3966a, type: 3}
+    mode: 0
+    drivenBy: {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
+  - name: Limon ve nohut
+    prefab: {fileID: 6089333165279674359, guid: ded7b2bdfc39a9f47b67f3c9ad4ddf72, type: 3}
+    mode: 2
+    drivenBy: {fileID: 0}

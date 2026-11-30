@@ -136,6 +136,44 @@ namespace DunyaMutfagi.Tests
         }
 
         [Test]
+        public void CountryUnlockChain_FollowsWorldOrder()
+        {
+            LevelData L(string id) { var l = ScriptableObject.CreateInstance<LevelData>(); l.id = id; return l; }
+            var a1 = L("A1"); var a2 = L("A2"); var b1 = L("B1"); var c1 = L("C1");
+            var countryA = new WorldData.Country { name = "A", dishes = new List<WorldData.Dish> { new WorldData.Dish { level = a1 }, new WorldData.Dish { level = a2 }, new WorldData.Dish() } };
+            var countryB = new WorldData.Country { name = "B", dishes = new List<WorldData.Dish> { new WorldData.Dish { level = b1 } } };
+            var countryC = new WorldData.Country { name = "C", dishes = new List<WorldData.Dish> { new WorldData.Dish { level = c1 } } };
+            var world = ScriptableObject.CreateInstance<WorldData>();
+            world.continents = new List<WorldData.Continent>
+            {
+                new WorldData.Continent { countries = new List<WorldData.Country> { countryA } },
+                new WorldData.Continent(), // boş kıta atlanır
+                new WorldData.Continent { countries = new List<WorldData.Country> { countryB, countryC } },
+            };
+            try
+            {
+                Assert.AreSame(countryA, world.PreviousCountry(countryB), "kıta değişse de sıra sürer");
+                Assert.IsTrue(PlayerProgress.IsCountryUnlocked(world, countryA), "ilk ülke hep açık");
+                Assert.IsFalse(PlayerProgress.IsCountryUnlocked(world, countryB));
+
+                PlayerProgress.MarkCompleted(a1);
+                Assert.IsFalse(PlayerProgress.IsCountryUnlocked(world, countryB), "yarım ülke sonrakini açmaz");
+
+                PlayerProgress.MarkCompleted(a2); // seviyesi olmayan ("Yakında") tarif beklenmez
+                Reload();
+                Assert.IsTrue(PlayerProgress.IsCountryUnlocked(world, countryB));
+                Assert.IsFalse(PlayerProgress.IsCountryUnlocked(world, countryC));
+
+                PlayerProgress.MarkCompleted(c1); // eski kayıt: sırası gelmeden tamamlanmış ülke kilitlenmez
+                Assert.IsTrue(PlayerProgress.IsCountryUnlocked(world, countryC));
+            }
+            finally
+            {
+                foreach (var o in new UnityEngine.Object[] { a1, a2, b1, c1, world }) UnityEngine.Object.DestroyImmediate(o);
+            }
+        }
+
+        [Test]
         public void Settings_ArePersisted()
         {
             Assert.IsTrue(PlayerProgress.MusicOn);

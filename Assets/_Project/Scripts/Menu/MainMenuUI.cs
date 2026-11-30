@@ -1,3 +1,4 @@
+using TMPro;
 using System.Collections;
 using System.Collections.Generic;
 using DunyaMutfagi.Data;
@@ -19,33 +20,33 @@ namespace DunyaMutfagi.Menu
 
         [Header("Ana ekran")]
         [SerializeField] GameObject homePanel;
-        [SerializeField] Text hintText;
+        [SerializeField] TMP_Text hintText;
         [SerializeField] Button exploreButton;
         [SerializeField] string defaultHint = "Kıtayı Döndür ve Seç!";
 
         [Header("Ülkeler (pasaport)")]
         [SerializeField] GameObject countryPanel;
-        [SerializeField] Text countryTitle;
+        [SerializeField] TMP_Text countryTitle;
         [SerializeField] Transform countryList;
         [SerializeField] GameObject countryEmpty;
         [SerializeField] Button countryBack;
 
         [Header("Yemekler")]
         [SerializeField] GameObject dishPanel;
-        [SerializeField] Text dishTitle;
+        [SerializeField] TMP_Text dishTitle;
         [SerializeField] Transform dishList;
         [SerializeField] Button dishBack;
 
         [Header("Bilgi Kartı")]
         [SerializeField] GameObject infoPanel;
-        [SerializeField] Text infoTitle;
-        [SerializeField] Text infoCountry;
-        [SerializeField] Text infoHistory;
-        [SerializeField] Text infoIngredients;
+        [SerializeField] TMP_Text infoTitle;
+        [SerializeField] TMP_Text infoCountry;
+        [SerializeField] TMP_Text infoHistory;
+        [SerializeField] TMP_Text infoIngredients;
         [SerializeField] Button playButton;
         [SerializeField] Button infoBack;
         [SerializeField] BoosterPickerUI boosterPicker;
-        [SerializeField] Text playWarning;
+        [SerializeField] TMP_Text playWarning;
 
         [Header("Mağaza ve sekmeler")]
         [SerializeField] ShopPanelUI shop;
@@ -149,7 +150,11 @@ namespace DunyaMutfagi.Menu
                 var country = continent.countries[i];
                 int done = country.dishes.FindAll(d => PlayerProgress.IsCompleted(d.level)).Count;
                 int ci = i;
-                AddItem(countryList, country.name, $"{done}/{country.dishes.Count} tarif tamamlandı", country.flagColor, false, () => OpenCountry(ci));
+                bool locked = !PlayerProgress.IsCountryUnlocked(World, country);
+                string status = locked
+                    ? $"Önce {World.PreviousCountry(country)?.name} mutfağını tamamla"
+                    : $"{done}/{country.dishes.Count} tarif tamamlandı";
+                AddItem(countryList, country.name, status, country.flagColor, locked, () => OpenCountry(ci));
             }
         }
 

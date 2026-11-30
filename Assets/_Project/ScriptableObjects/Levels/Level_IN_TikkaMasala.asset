@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d96131ecf219746bf4778fa9c8b462, type: 3}
+  m_Name: Level_IN_TikkaMasala
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.LevelData
+  id: IN_TikkaMasala
+  country: Hindistan
+  dishName: Tikka Masala
+  dish: {fileID: 11400000, guid: 2fca9631814a4e04a998edf0e4dda247, type: 2}
+  history: "Yo\u011Furt ve baharatla marine edilip tand\u0131r f\u0131r\u0131n\u0131nda pi\u015Firilen tavuk par\xE7alar\u0131n\u0131n (tikka) kremal\u0131, domatesli bir sosla bulu\u015Ftu\u011Fu yemektir. K\xF6keni tart\u0131\u015Fmal\u0131d\u0131r; Hindistan'\u0131n tand\u0131r mutfa\u011F\u0131ndan do\u011Fdu\u011Fu, en \xE7ok da Britanya'daki Hint restoranlar\u0131nda \xFCnlendi\u011Fi kabul edilir. Sos domates, krema, zencefil, sar\u0131msak ve garam masalayla koyula\u015Ft\u0131r\u0131l\u0131r; naan ekme\u011Fi ya da pilavla servis edilir."
+  keyIngredients:
+  - Tavuk
+  - "Yo\u011Furt ve krema"
+  - Domates sosu
+  - Garam masala
+  width: 8
+  height: 8
+  moves: 19
+  ingredients:
+  - {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
+  - {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+  - {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
+  - {fileID: 11400000, guid: 9ee6279fc26b8404bba6e94a57310f3c, type: 2}
+  goals:
+  - ingredient: {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+    amount: 50
+  - ingredient: {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
+    amount: 45
+  - ingredient: {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
+    amount: 30

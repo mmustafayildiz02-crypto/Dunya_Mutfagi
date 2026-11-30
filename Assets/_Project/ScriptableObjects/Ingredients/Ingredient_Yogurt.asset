@@ -16,4 +16,4 @@ MonoBehaviour:
   displayName: "Yo\u011Furt"
   placeholderColor: {r: 0.97, g: 0.97, b: 0.95, a: 1}
   modelPrefab: {fileID: 313828473093874976, guid: ba56a8a0aabe32e4eb6d45a9bcf3a5f9, type: 3}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: db174993b235fa4489435780fa35f606, type: 3}

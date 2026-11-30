@@ -38,10 +38,30 @@ MonoBehaviour:
         level: {fileID: 11400000, guid: f61006b287750c24c85c16c7893e23ca, type: 2}
   - name: Asya
     latLon: {x: 40, y: 90}
-    countries: []
+    countries:
+    - name: Hindistan
+      flagColor: {r: 1, g: 0.6, b: 0.2, a: 1}
+      latLon: {x: 21, y: 78}
+      dishes:
+      - name: Samosa
+        level: {fileID: 11400000, guid: 80caca2f19f819142aceb5789b102649, type: 2}
+      - name: Tikka Masala
+        level: {fileID: 11400000, guid: ced2482c38b112440879210fb50623d0, type: 2}
+      - name: Palak Paneer
+        level: {fileID: 11400000, guid: 573d0c50be6f61b4e9fd842f05cda0e2, type: 2}
   - name: Afrika
     latLon: {x: 5, y: 20}
-    countries: []
+    countries:
+    - name: Fas
+      flagColor: {r: 0.76, g: 0.13, b: 0.18, a: 1}
+      latLon: {x: 32, y: -6}
+      dishes:
+      - name: Kefta Tajin
+        level: {fileID: 11400000, guid: 24f75b508617ea447885971ca8025bfc, type: 2}
+      - name: Harira
+        level: {fileID: 11400000, guid: c83ba1d9d3e37b34c82210b63b65da62, type: 2}
+      - name: Bastilla
+        level: {fileID: 11400000, guid: a3349a8dd3c3fac4da08c1c96d7ec37a, type: 2}
   - name: Kuzey Amerika
     latLon: {x: 42, y: -100}
     countries:
@@ -57,7 +77,17 @@ MonoBehaviour:
         level: {fileID: 11400000, guid: efcc1c779ef2465429f6576b800bca95, type: 2}
   - name: "G\xFCney Amerika"
     latLon: {x: -15, y: -60}
-    countries: []
+    countries:
+    - name: Arjantin
+      flagColor: {r: 0.45, g: 0.68, b: 0.87, a: 1}
+      latLon: {x: -34, y: -64}
+      dishes:
+      - name: Empanada
+        level: {fileID: 11400000, guid: a8d371478263c9940a445e1c475abf3b, type: 2}
+      - name: Provoleta
+        level: {fileID: 11400000, guid: 8a41ed050a37e9d41842dca0b2b17680, type: 2}
+      - name: Milanesa Napolitana
+        level: {fileID: 11400000, guid: 223183f1524a4ed488539d422cf45fc1, type: 2}
   - name: Okyanusya
     latLon: {x: -25, y: 140}
     countries: []

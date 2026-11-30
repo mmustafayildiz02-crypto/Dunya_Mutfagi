@@ -1,3 +1,4 @@
+using TMPro;
 using DunyaMutfagi.Economy;
 using DunyaMutfagi.Gameplay;
 using UnityEngine;
@@ -10,11 +11,11 @@ namespace DunyaMutfagi.UI
     {
         [SerializeField] LevelSession session;
         [SerializeField] GameObject root;
-        [SerializeField] Text subtitleText;
+        [SerializeField] TMP_Text subtitleText;
         [SerializeField] Button buyButton;
-        [SerializeField] Text buyText;
+        [SerializeField] TMP_Text buyText;
         [SerializeField] Button declineButton;
-        [SerializeField] Text coinsText;
+        [SerializeField] TMP_Text coinsText;
 
         [Header("Metinler")]
         [SerializeField] string subtitle = "Hedefe az kaldı!\nKalan: {0}";

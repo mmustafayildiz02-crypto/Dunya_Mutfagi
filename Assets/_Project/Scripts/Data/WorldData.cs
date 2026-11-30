@@ -40,6 +40,29 @@ namespace DunyaMutfagi.Data
 
         public List<Continent> continents = new List<Continent>();
 
+        /// <summary>
+        /// Oyunun ülke sırası: kıtalar listedeki sırayla, her kıtanın içinde ülkeler listedeki sırayla.
+        /// Ülkeler bu sırayla açılır (bkz. PlayerProgress.IsCountryUnlocked).
+        /// </summary>
+        public IEnumerable<Country> CountriesInOrder()
+        {
+            foreach (var continent in continents)
+                foreach (var country in continent.countries)
+                    yield return country;
+        }
+
+        /// <summary>Sıradaki bir önceki ülke; ilk ülke ya da listede olmayan ülke için null.</summary>
+        public Country PreviousCountry(Country country)
+        {
+            Country previous = null;
+            foreach (var c in CountriesInOrder())
+            {
+                if (c == country) return previous;
+                previous = c;
+            }
+            return null;
+        }
+
         /// <summary>Enlem/boylamı küre yerel uzayında birim yöne çevirir (boylam 0 kameraya, -Z'ye bakar).</summary>
         public static Vector3 LatLonToDirection(Vector2 latLon)
         {

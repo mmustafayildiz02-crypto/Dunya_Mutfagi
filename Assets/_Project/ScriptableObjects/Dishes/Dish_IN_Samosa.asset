@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 442a3480382e9e740a8d2417fbd097e9, type: 3}
+  m_Name: Dish_IN_Samosa
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.DishData
+  dishName: Samosa
+  layers:
+  - name: Samosalar
+    prefab: {fileID: 6972345502846654112, guid: 687e9fc41905c7c4ea51bc5bce809d59, type: 3}
+    mode: 0
+    drivenBy: {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+  - name: Nane ve baharat sosu
+    prefab: {fileID: 7411176089580608221, guid: 7c94f9019b8db764e953f7f61b40fa75, type: 3}
+    mode: 1
+    drivenBy: {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
+  - name: "Yo\u011Furtlu raita"
+    prefab: {fileID: 7806449342780214714, guid: 751d57d8c35eaae42b62641b9fad6174, type: 3}
+    mode: 2
+    drivenBy: {fileID: 0}
