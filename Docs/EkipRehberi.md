@@ -1,6 +1,6 @@
 # Dünya Mutfağı Match-3: Ekip Rehberi
 
-Bu rehber, oyunun mevcut halini (6 ülke × 3 yemek, 3D küre ve menü) ve her ekip üyesinin kendi işini projeye nasıl bağlayacağını anlatır. Tasarımın kaynağı GDD v2.0'dır; içerik kapsamı için `Dunya_Mutfagi_GDD_v1.2.docx`. Oturum özetleri: `Docs/Handoff_2026-11-30.md`, `Docs/Handoff_2026-12-01.md` (en yenisi).
+Bu rehber, oyunun mevcut halini (6 ülke × 3 yemek, 3D küre ve menü) ve her ekip üyesinin kendi işini projeye nasıl bağlayacağını anlatır. Tasarımın kaynağı GDD v2.0'dır; içerik kapsamı için `Dunya_Mutfagi_GDD_v1.2.docx`. Güncel durum, açık işler ve nereden devam edileceği: `Docs/Handoff.md`.
 
 > **Kısaca:** Kod tarafı hazır, görsel ve ses tarafı yer tutucu. Gerçek içerik çoğunlukla **Inspector'dan, kod yazmadan** takılır: model prefab'ları, efekt prefab'ları, ses klipleri ve denge değerleri.
 
