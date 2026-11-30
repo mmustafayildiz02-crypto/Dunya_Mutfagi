@@ -3,6 +3,7 @@
     "rootNamespace": "DunyaMutfagi.Tests",
     "references": [
         "DunyaMutfagi",
+        "DunyaMutfagi.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -34,4 +34,4 @@ MonoBehaviour:
   - ingredient: {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
     amount: 55
   - ingredient: {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
-    amount: 45
+    amount: 50

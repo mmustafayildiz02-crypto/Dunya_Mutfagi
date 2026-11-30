@@ -1,6 +1,6 @@
 # Dünya Mutfağı Match-3: Ekip Rehberi
 
-Bu rehber, oyunun mevcut halini (6 ülke × 3 yemek, 3D küre ve menü) ve her ekip üyesinin kendi işini projeye nasıl bağlayacağını anlatır. Tasarımın kaynağı GDD v2.0'dır; içerik kapsamı için `Dunya_Mutfagi_GDD_v1.2.docx`. Son oturumun özeti: `Docs/Handoff_2026-11-30.md`.
+Bu rehber, oyunun mevcut halini (6 ülke × 3 yemek, 3D küre ve menü) ve her ekip üyesinin kendi işini projeye nasıl bağlayacağını anlatır. Tasarımın kaynağı GDD v2.0'dır; içerik kapsamı için `Dunya_Mutfagi_GDD_v1.2.docx`. Oturum özetleri: `Docs/Handoff_2026-11-30.md`, `Docs/Handoff_2026-12-01.md` (en yenisi).
 
 > **Kısaca:** Kod tarafı hazır, görsel ve ses tarafı yer tutucu. Gerçek içerik çoğunlukla **Inspector'dan, kod yazmadan** takılır: model prefab'ları, efekt prefab'ları, ses klipleri ve denge değerleri.
 
@@ -201,6 +201,7 @@ Kurallar:
    - İstisna: İçinde zaten tamamlanmış tarif olan ülke (eski kayıtlar) kilitlenmez.
    - **Tarif sırası:** Bir ülkenin ilk yemeği (ülke açıksa) hep açıktır; sonrakiler, bir öncekinin kazanılmasıyla açılır.
 5. Seviyeyi denemek için `Game` sahnesindeki `Board` objesinin `level` alanına geçici olarak verip doğrudan Play'e basabilirsiniz.
+6. **Dengeyi kontrol edin:** `Dunya Mutfagi › Denge Simülasyonu` ile yeni seviyeyi çalıştırın. Rastgele bot oranı, açılış sırasında bir önceki seviyeden düşük, bir sonrakinden yüksek olmalı (bkz. 4.2).
 
 ### 4.2 Ekonomi: `Resources/EconomyConfig`
 
@@ -218,39 +219,49 @@ Kurallar (kodda sabit):
 - Seviye ortasında **en az bir hamle yapıldıktan sonra** yeniden başlamak ya da menüye dönmek de 1 can götürür.
 - Kazanınca kalan hamleler Bıçak ya da Tencereye dönüşüp patlar (GDD 6).
 
-> **Denge (simülasyonla ayarlandı):** Türkiye seviyeleri, iki botla her biri yüzlerce kez oynatılarak ayarlandı. "Uzman" bot ipucu sisteminin en iyi hamlesini, "Rastgele" bot ise herhangi bir geçerli hamleyi oynar. Gerçek oyuncu ikisinin arasında bir yerdedir. Hedef eğri, Rastgele bot için kazanma oranının seviyeden seviyeye azalmasıdır:
+> **Denge: tek zorluk eğrisi (simülasyonla ayarlandı, 1 Aralık 2026).** Seviyeler açılış sırasında **sürekli zorlaşır**: ilk seviye (Mantı) en kolay, her seviye bir öncekinden biraz daha zor. Değerler `Dunya Mutfagi › Denge Simülasyonu` aracıyla bulundu (bkz. 5.2). İki bot kullanılır: **Rastgele** herhangi bir geçerli hamleyi, **Uzman** ipucu sisteminin en iyi hamlesini oynar. Gerçek oyuncu ikisinin arasındadır. Eğri, Rastgele botun kazanma oranının %93'ten %40'a inmesidir. Yalnızca hedef adetleri ayarlandı, hamle sayıları korunmuştur.
 >
-> | Seviye | Hamle | Hedefler | Rastgele bot kazanır |
-> |---|---|---|---|
-> | Mantı | 20 | 45 Hamur, 35 Yoğurt | ~%89 |
-> | Lahmacun | 21 | 55 Kıyma, 45 Lavaş | ~%82 |
-> | Menemen | 19 | 50 Salça (domates), 45 Yeşil Biber, 30 Peynir | ~%72 |
-> | Pizza | 22 | 55 Hamur, 45 Peynir | ~%87 |
-> | Spagetti Bolonez | 19 | 50 Hamur, 45 Kıyma, 40 Salça | ~%76 |
-> | Lazanya | 19 | 55 Hamur, 50 Kıyma, 45 Yoğurt/Krema (beşamel) | ~%65 |
-> | Taco | 22 | 55 Tortilla, 45 Kıyma | ~%87 |
-> | Burrito | 19 | 50 Kıyma, 45 Tortilla, 40 Mısır | ~%76 |
-> | Nachos | 19 | 55 Tortilla, 50 Peynir, 45 Yeşil Biber (jalapeño) | ~%65 |
+> | # | Ülke | Yemek | Hamle | Hedefler | Rastgele | Uzman (kalan hamle) |
+> |---|---|---|---|---|---|---|
+> | 1 | Türkiye | Mantı | 20 | 40 Hamur, 35 Yoğurt | %93 | %100 (13,0) |
+> | 2 | | Lahmacun | 21 | 50 Kıyma, 40 Lavaş | %87 | %100 (13,1) |
+> | 3 | | Menemen | 19 | 45 Salça (domates), 40 Yeşil Biber, 25 Peynir | %85 | %100 (11,5) |
+> | 4 | İtalya | Pizza | 22 | 55 Hamur, 50 Peynir | %84 | %100 (13,3) |
+> | 5 | | Spagetti Bolonez | 19 | 45 Hamur, 45 Kıyma, 40 Salça | %80 | %100 (11,1) |
+> | 6 | | Lazanya | 19 | 50 Hamur, 45 Kıyma, 40 Yoğurt/Krema | %75 | %100 (10,9) |
+> | 7 | Hindistan | Samosa | 20 | 55 Hamur, 50 Baharat | %74 | %100 (11,4) |
+> | 8 | | Tikka Masala | 19 | 55 Salça, 45 Yoğurt, 30 Baharat | %69 | %100 (10,6) |
+> | 9 | | Palak Paneer | 19 | 55 Yeşillik (ıspanak), 50 Peynir, 45 Yoğurt | %68 | %99 (10,4) |
+> | 10 | Fas | Kefta Tajin | 21 | 65 Kıyma, 55 Salça | %66 | %100 (11,4) |
+> | 11 | | Harira | 19 | 60 Salça, 50 Yeşillik, 45 Baharat | %61 | %99 (10,0) |
+> | 12 | | Bastilla | 19 | 60 Hamur, 50 Kıyma, 55 Baharat | %58 | %99 (9,8) |
+> | 13 | Meksika | Taco | 22 | 80 Tortilla, 65 Kıyma | %52 | %100 (10,6) |
+> | 14 | | Burrito | 19 | 65 Kıyma, 60 Tortilla, 50 Mısır | %51 | %99 (9,3) |
+> | 15 | | Nachos | 19 | 65 Tortilla, 60 Peynir, 60 Yeşil Biber (jalapeño) | %49 | %100 (9,1) |
+> | 16 | Arjantin | Empanada | 22 | 85 Hamur, 70 Kıyma | %45 | %100 (10,1) |
+> | 17 | | Provoleta | 19 | 70 Peynir, 65 Yeşillik, 55 Baharat | %43 | %99 (8,7) |
+> | 18 | | Milanesa Napolitana | 19 | 70 Kıyma, 70 Salça, 55 Peynir | %40 | %99 (8,5) |
 >
-> Meksika, İtalya'nın eşdeğer ayarlarını kullanır. 4 taş türüyle tahta simetrik olduğundan simülasyon sonucu aynıdır.
+> Notlar:
+> - 1000 oyun (Rastgele) ve 300 oyun (Uzman), sabit tohumlarla. Aynı ayarla çalıştırınca aynı sonuç çıkar.
+> - Kalibrasyon: Simülatör, eski değerlerle (önceki bir oturumun simülatörüyle bulunmuş) Türkiye/İtalya/Meksika sonuçlarını ±4 puan içinde tutturdu.
+> - 4 taş türlü 8×8 tahtada zincirleme patlamalar çok sık olduğundan hedef adetleri yüksektir. Zorluk, hangi taşların kullanıldığına değil, yalnızca hedef adetlerine ve hamle sayısına bağlıdır.
+> - Hedefler 5'in katları olduğu için adımlar eşit değildir (1–6 puan). Yeni seviye eklenince sırasına göre eğriye yerleştirin ve bir öncekinden kolay olmadığını araçla kontrol edin.
+> - Uzman bot her seviyeyi neredeyse her zaman kazanıyor ve 8–13 hamle artırıyor; iyi oyuncu için oyun kolay kalabilir. Cihazda oynanınca gözden geçirin.
+> - 22 hamleli ilk yemeklerde (Pizza, Taco, Empanada) zorluk yalnızca yüksek hedeflerle sağlandı; hamle azaltmak da bir seçenek.
 >
-> 4 taş türlü 8×8 tahtada zincirleme patlamalar çok sık olduğundan hedef adetleri yüksektir. Her ülkenin ilk yemeği hep açık olduğundan eğri her ülkede yeniden başlar. Cihazda oynanınca yeniden gözden geçirin.
+> **Bilgi Kartı metinleri:** İtalya, Meksika, Hindistan, Fas ve Arjantin metinleri Programcı tarafından yazıldı (GDD v1.2'de bu ülkelerin kaydı yoktu); editoryal kontrol gerekiyor. Milanesa Napolitana'nın adının bir restorandan geldiği bilgisi "anlatılır" düzeyinde.
 >
-> **İtalya ve Meksika Bilgi Kartı metinleri** Programcı tarafından yazıldı (GDD v1.2'de bu ülkelerin kaydı yoktu); editoryal kontrol gerekiyor.
+> **Hangi seviye hangi taşları kullanır** (`LevelData.ingredients`, her seviyede 4 taş):
 >
-> **Hindistan, Fas ve Arjantin (simülasyonsuz):** Bu ülkelerin değerleri, mevcut ülkelerde aynı sırada duran yemeklerden kopyalandı; simülasyonla doğrulanmadı. Taş karışımları farklı olduğundan zorluk sapabilir; oynanarak ya da simülasyonla kontrol edilmeli. Bilgi Kartı metinleri de editoryal kontrol bekliyor (Milanesa Napolitana'nın adının bir restorandan geldiği bilgisi "anlatılır" düzeyinde).
->
-> | Ülke | Yemek | Hamle | Taşlar | Hedefler |
-> |---|---|---|---|---|
-> | Hindistan | Samosa | 20 | Hamur, Baharat, Yeşillik, Yoğurt | 45 Hamur, 35 Baharat |
-> | | Tikka Masala | 19 | Yoğurt, Salça, Baharat, Lavaş (naan) | 50 Salça, 45 Yoğurt, 30 Baharat |
-> | | Palak Paneer | 19 | Yeşillik (ıspanak), Peynir, Yoğurt, Baharat | 55 Yeşillik, 50 Peynir, 45 Yoğurt |
-> | Fas | Kefta Tajin | 21 | Kıyma, Salça, Baharat, Yeşillik | 55 Kıyma, 45 Salça |
-> | | Harira | 19 | Salça, Baharat, Yeşillik, Hamur (şehriye) | 50 Salça, 45 Yeşillik, 40 Baharat |
-> | | Bastilla | 19 | Hamur (yufka), Kıyma, Baharat, Yeşillik | 55 Hamur, 50 Kıyma, 45 Baharat |
-> | Arjantin | Empanada | 22 | Hamur, Kıyma, Yeşillik, Baharat | 55 Hamur, 45 Kıyma |
-> | | Provoleta | 19 | Peynir, Baharat, Yeşillik, Lavaş (ekmek) | 50 Peynir, 45 Yeşillik, 40 Baharat |
-> | | Milanesa Napolitana | 19 | Kıyma, Salça, Peynir, Hamur | 55 Kıyma, 50 Salça, 45 Peynir |
+> | Ülke | Yemek | Taşlar |
+> |---|---|---|
+> | Türkiye | Mantı / Lahmacun / Menemen | Hamur, Kıyma, Yoğurt, Salça / Lavaş, Kıyma, Salça, Yeşillik / Salça, Yeşillik, Peynir, Hamur |
+> | İtalya | Pizza / Spagetti / Lazanya | Hamur, Salça, Peynir, Yeşillik / Hamur, Kıyma, Salça, Peynir / Hamur, Kıyma, Yoğurt, Peynir |
+> | Hindistan | Samosa / Tikka Masala / Palak Paneer | Hamur, Baharat, Yeşillik, Yoğurt / Yoğurt, Salça, Baharat, Lavaş (naan) / Yeşillik, Peynir, Yoğurt, Baharat |
+> | Fas | Kefta Tajin / Harira / Bastilla | Kıyma, Salça, Baharat, Yeşillik / Salça, Baharat, Yeşillik, Hamur (şehriye) / Hamur (yufka), Kıyma, Baharat, Yeşillik |
+> | Meksika | Taco / Burrito / Nachos | Lavaş, Kıyma, Yeşillik, Salça / Lavaş, Kıyma, Baharat, Peynir / Lavaş, Peynir, Salça, Yeşillik |
+> | Arjantin | Empanada / Provoleta / Milanesa | Hamur, Kıyma, Yeşillik, Baharat / Peynir, Baharat, Yeşillik, Lavaş (ekmek) / Kıyma, Salça, Peynir, Hamur |
 
 ### 4.3 Sesler: `Resources/AudioLibrary`
 Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada birden fazla klip, ses seviyesi ve perde sapması ayarlanabilir.
@@ -284,9 +295,15 @@ Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada bird
 - **`AudioManager`**: Oyun açılınca kendiliğinden oluşur (`RuntimeInitializeOnLoadMethod`), sahneler arası kalıcıdır.
 
 ### 5.2 Araçlar
-- **Testler:** `Window › General › Test Runner › EditMode`. Şu an 38 test var (`CountryUnlockChain_FollowsWorldOrder` ülke sırasını doğrular). `PowerUpModelTests` güçlendirici yuvalarını (prefab, `Tint` boyaması, yer tutucuya düşme) doğrular. `ContentTests`, `World.asset`'e bağlı her seviyeyi doğrular: en az 3 taş, hedefler tahtada, tabak katmanları hedeflere bağlı, kimlikler benzersiz. Yeni yemek eklenince kendiliğinden kapsanır.
+- **Testler:** `Window › General › Test Runner › EditMode`. Şu an 40 test var (`CountryUnlockChain_FollowsWorldOrder` ülke sırasını, `BalanceSimulatorTests` simülatörü doğrular). `PowerUpModelTests` güçlendirici yuvalarını (prefab, `Tint` boyaması, yer tutucuya düşme) doğrular. `ContentTests`, `World.asset`'e bağlı her seviyeyi doğrular: en az 3 taş, hedefler tahtada, tabak katmanları hedeflere bağlı, kimlikler benzersiz. Yeni yemek eklenince kendiliğinden kapsanır.
   - Testler gerçek kayda ve saate dokunmaz. Bunun için `PlayerProgress.Clock` / `ConfigOverride` / `ResetForTests` ve `SaveSystem.DirectoryOverride` kancaları var; bunlar `internal`'dır ve yalnızca `DunyaMutfagi.Tests` erişebilir.
-- **Editör menüsü:** `Dunya Mutfagi › Kaydı Sil` ve `Dunya Mutfagi › Kayıt Klasörünü Aç`.
+- **Editör menüsü:** `Dunya Mutfagi › Kaydı Sil`, `Dunya Mutfagi › Kayıt Klasörünü Aç` ve `Dunya Mutfagi › Denge Simülasyonu`.
+- **Denge simülatörü** (`Scripts/Editor/BalanceSimulator.cs`, pencere `BalanceSimulatorWindow.cs`):
+  - Ne yapar: `BoardController`'ın oyun akışının animasyonsuz kopyasıdır. Pencere `World.asset`'teki seviyeleri açılış sırasıyla listeler; oyun sayısı seçilir, "Hamle" sütununa değer yazılarak dosyayı değiştirmeden farklı hamle sayısı denenebilir, "Sonuçları kopyala" rehbere yapıştırılabilecek bir tablo verir.
+  - Hız: Bin oyun seviye başına birkaç saniye sürer.
+  - Koddan kullanım: `new BalanceSimulator(level, movesOverride).Run(games, expert, seed)`.
+  - **Önemli:** `BoardController`'daki akış (takas, güçlendirici birleşimleri, zincirleme, karıştırma, toplama sayımı) değişirse simülatör de aynı şekilde güncellenmeli; yoksa denge sonuçları yanlış olur.
+  - `DunyaMutfagi.Tests` bu yüzden `DunyaMutfagi.Editor`'a da bağlıdır.
 - **Kayıt dosyası:** `Application.persistentDataPath/save.json`. Windows'ta: `%USERPROFILE%\AppData\LocalLow\<Şirket>\Dünya_Mutfağı\`.
 - **Assembly'ler:** `DunyaMutfagi` (oyun; Input System, uGUI ve TextMeshPro'ya bağlı), `DunyaMutfagi.Editor`, `DunyaMutfagi.Tests`. Yeni kod `Scripts/` altına konur. Editör kodu `Scripts/Editor/` altına konmalı; asmdef olduğu için klasör adı tek başına yetmez.
 - **Çentik testi:** Editörde `SafeAreaFitter.EditorOverride` ile sahte bir güvenli alan verilebilir. Asıl test Device Simulator ya da cihazda yapılmalı.
@@ -303,13 +320,13 @@ Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada bird
 | Gerçek efektler | `VfxLibrary`'de yer tutucular var | Tech Artist |
 | TextMeshPro ilk kare | TMP'ye geçişten hemen sonra editörde bir kez yazı bir kare boyunca renkli bloklar olarak göründü, sonra düzeldi. Cihazda tekrar edip etmediği kontrol edilmeli | Programcı |
 | Post-processing'in mobil maliyeti | Bloom + DoF cihazda ölçülmedi (bkz. 3.3) | Programcı |
-| İçerik: 6 ülke × 3 yemek (18 seviye) | Hepsi oynanabilir; tabak katmanları ve taşlar yer tutucu. Hindistan, Fas, Arjantin dengesi simülasyonsuz (bkz. 4.2). Okyanusya boş | 3D Artist + Game Designer |
+| İçerik: 6 ülke × 3 yemek (18 seviye) | Hepsi oynanabilir; tabak katmanları ve taşlar yer tutucu. Okyanusya boş | 3D Artist + Game Designer |
 | Samosa tabak katmanı | Yer tutucuda oval; gerçek modelde üçgen olmalı | 3D Artist |
 | Hedef ikonları | Taş yer tutucularından çizildi; gerçek modellerle yeniden üretilmeli (bkz. 2.1) | 3D Artist + Programcı |
 | Ülke başına 10 yemeğe genişleme (GDD v1.2) | Kapsam dışı bırakıldı; MVP sonrası | Ekip kararı |
 | Hamur ve Yoğurt taşlarının ayırt edilmesi | Yer tutucu modellerle çözüldü (bohça ve mavi kâse, bkz. 2.1); gerçek modellerde de siluet farkı korunmalı | 3D Artist |
 | Taş modelleri | 8 taşın toon shader'lı yer tutucu modeli var (bkz. 2.1); gerçek modeller bekleniyor | 3D Artist |
-| Seviye dengesi | Simülasyonla ayarlandı (bkz. 4.2); cihazda doğrulanmalı | Game Designer |
+| Seviye dengesi | 18 seviye tek eğride, simülasyonla ayarlandı (bkz. 4.2); cihazda gerçek oyuncuyla doğrulanmalı. Uzman bot için oyun kolay | Game Designer |
 | Ortak taşlar | GDD v2.0'daki 8 taşın hepsi var (Lavaş, Yeşil Biber, Peynir, Mısır yeni). Menemen'deki yumurta taş değil, yalnızca kazanma katmanında | 3D Artist |
 | Tarifler ve Harita sekmeleri | Alt menüde görünüyor, işlevsiz | Tasarım kararı gerekli |
 | Şirket adı / paket kimliği | Player Settings'te hâlâ `DefaultCompany`; değişince kayıt yolu da değişir | Ekip kararı |

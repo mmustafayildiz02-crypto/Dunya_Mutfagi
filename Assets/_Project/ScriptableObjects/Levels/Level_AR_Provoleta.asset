@@ -32,8 +32,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9ee6279fc26b8404bba6e94a57310f3c, type: 2}
   goals:
   - ingredient: {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
-    amount: 50
+    amount: 70
   - ingredient: {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
-    amount: 45
+    amount: 65
   - ingredient: {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
-    amount: 40
+    amount: 55
