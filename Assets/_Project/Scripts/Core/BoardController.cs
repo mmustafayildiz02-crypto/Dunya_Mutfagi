@@ -44,6 +44,18 @@ namespace DunyaMutfagi.Core
         /// </summary>
         public event Action<IngredientData, Vector3, float> TileCollected;
 
+        /// <summary>Oyuncu bir takas başlattığında (geçerli ya da değil). Ses/efekt için.</summary>
+        public event Action SwapStarted;
+
+        /// <summary>Geçersiz takas geri alındığında.</summary>
+        public event Action SwapRejected;
+
+        /// <summary>Bir temizleme dalgası başladığında; parametre zincirdeki sırası (0 = ilk). Ses perdesi için.</summary>
+        public event Action<int> CellsCleared;
+
+        /// <summary>İki güçlendirici (ya da Şapka) takasla birleştirildiğinde.</summary>
+        public event Action ComboTriggered;
+
         /// <summary>Geçerli bir takas yapıldığında (hamle harcandı).</summary>
         public event Action MoveUsed;
 
@@ -64,6 +76,7 @@ namespace DunyaMutfagi.Core
 
         Tile[,] tiles;
         System.Random rng;
+        int cascadeStep;
         Vector2Int? dragStart;
         Vector2 dragStartScreen;
 
@@ -115,6 +128,7 @@ namespace DunyaMutfagi.Core
         {
             IsBusy = true;
             InputEnabled = false;
+            cascadeStep = 0;
 
             var candidates = new List<Vector2Int>();
             foreach (var p in Board.AllCells())
@@ -206,6 +220,9 @@ namespace DunyaMutfagi.Core
 
         public Vector3 GridToWorld(Vector2Int p) => transform.TransformPoint(GridToLocal(p));
 
+        /// <summary>Hücredeki görsel taş (boşsa null).</summary>
+        public Tile GetTile(Vector2Int p) => Board != null && Board.IsInside(p) ? tiles[p.x, p.y] : null;
+
         // ---------- Girdi ----------
 
         void Update()
@@ -280,12 +297,15 @@ namespace DunyaMutfagi.Core
             IsBusy = true;
 
             bool valid = Board.IsValidSwap(a, b);
+            cascadeStep = 0;
+            SwapStarted?.Invoke();
             SwapCells(a, b);
             yield return AnimateSwap(a, b);
 
             if (!valid)
             {
                 // Geçersiz hamle: geri al
+                SwapRejected?.Invoke();
                 SwapCells(a, b);
                 yield return AnimateSwap(a, b);
                 IsBusy = false;
@@ -299,7 +319,10 @@ namespace DunyaMutfagi.Core
             bool hatInvolved = sa == SpecialKind.Hat || sb == SpecialKind.Hat;
             bool combo = sa != SpecialKind.None && sb != SpecialKind.None;
             if (hatInvolved || combo)
+            {
+                ComboTriggered?.Invoke();
                 yield return ActivateSwapSpecials(moved: b, other: a);
+            }
 
             yield return ResolveCascade(moved: b, other: a);
             IsBusy = false;
@@ -426,6 +449,8 @@ namespace DunyaMutfagi.Core
                 SpecialActivated?.Invoke(p, Board.GetSpecial(p));
                 if (!blastCenter.HasValue) blastCenter = p;
             }
+
+            CellsCleared?.Invoke(cascadeStep++);
 
             // 1) Patlat (güçlendirici varsa merkezden dışa doğru dalga halinde)
             var counts = new Dictionary<IngredientData, int>();

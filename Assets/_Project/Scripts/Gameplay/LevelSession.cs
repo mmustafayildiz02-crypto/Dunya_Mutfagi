@@ -52,6 +52,8 @@ namespace DunyaMutfagi.Gameplay
         public LevelData Level => board != null ? board.Level : null;
         public LevelState State { get; private set; }
         public int MovesLeft { get; private set; }
+        /// <summary>Bu denemede yapılan hamle sayısı (seviyeden çıkınca can kaybı için).</summary>
+        public int MovesMade { get; private set; }
         public int LastReward { get; private set; }
         public IReadOnlyList<GoalProgress> Goals => goals;
         public bool AllGoalsComplete => goals.TrueForAll(g => g.IsComplete);
@@ -81,6 +83,7 @@ namespace DunyaMutfagi.Gameplay
             goals.Clear();
             State = LevelState.Playing;
             LastReward = 0;
+            MovesMade = 0;
             var level = Level;
             if (level == null) return;
 
@@ -102,6 +105,26 @@ namespace DunyaMutfagi.Gameplay
             Restarted?.Invoke();
             Changed?.Invoke();
             StateChanged?.Invoke(State);
+        }
+
+        // ---------- Seviye ortasında çıkış ----------
+
+        /// <summary>Seviye ortasında yeniden başlamak ya da çıkmak can kaybettirir mi? (En az bir hamle yapıldıysa.)</summary>
+        public bool LeavingCostsHeart => (State == LevelState.Playing || State == LevelState.OutOfMoves) && MovesMade > 0;
+
+        /// <summary>Pause'dan "Yeniden Başla": gerekiyorsa 1 can düşer; can kalmadıysa ana menüye döner.</summary>
+        public void AbandonAndRestart()
+        {
+            if (LeavingCostsHeart) PlayerProgress.LoseHeart();
+            if (CanRestart) Restart();
+            else Flow.GameFlow.LoadMainMenu();
+        }
+
+        /// <summary>Pause'dan "Ana Menü": gerekiyorsa 1 can düşer.</summary>
+        public void AbandonToMenu()
+        {
+            if (LeavingCostsHeart) PlayerProgress.LoseHeart();
+            Flow.GameFlow.LoadMainMenu();
         }
 
         // ---------- +5 Hamle teklifi ----------
@@ -134,6 +157,7 @@ namespace DunyaMutfagi.Gameplay
         void OnMoveUsed()
         {
             if (State != LevelState.Playing) return;
+            MovesMade++;
             MovesLeft = Mathf.Max(0, MovesLeft - 1);
             // Son hamle: zincirleme patlamalar bitene kadar yeni hamleye izin verme
             if (MovesLeft == 0) board.InputEnabled = false;

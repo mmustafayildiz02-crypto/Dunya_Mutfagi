@@ -84,9 +84,13 @@ namespace DunyaMutfagi.Kitchen
             }
         }
 
+        /// <summary>Bir malzeme parçası tabağa vardığında (ses/efekt için).</summary>
+        public event System.Action<IngredientData> IngredientArrived;
+
         /// <summary>Uçan bir malzeme parçası tabağa vardı.</summary>
         public void OnIngredientArrived(IngredientData ingredient)
         {
+            IngredientArrived?.Invoke(ingredient);
             arrived.TryGetValue(ingredient, out int n);
             arrived[ingredient] = n + 1;
             UpdateLayersFor(ingredient);

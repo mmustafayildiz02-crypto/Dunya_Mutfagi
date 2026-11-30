@@ -154,6 +154,26 @@ namespace DunyaMutfagi.Economy
             return IsCompleted(country.dishes[index - 1].level);
         }
 
+        // ---------- Ayarlar ----------
+
+        public static bool MusicOn
+        {
+            get { EnsureLoaded(); return data.musicOn; }
+            set { EnsureLoaded(); if (data.musicOn == value) return; data.musicOn = value; Commit(); }
+        }
+
+        public static bool SfxOn
+        {
+            get { EnsureLoaded(); return data.sfxOn; }
+            set { EnsureLoaded(); if (data.sfxOn == value) return; data.sfxOn = value; Commit(); }
+        }
+
+        public static bool VibrationOn
+        {
+            get { EnsureLoaded(); return data.vibrationOn; }
+            set { EnsureLoaded(); if (data.vibrationOn == value) return; data.vibrationOn = value; Commit(); }
+        }
+
         /// <summary>Kaydı sıfırlar (geliştirme/test için).</summary>
         public static void ResetAll()
         {

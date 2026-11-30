@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace DunyaMutfagi.Save
 {
@@ -14,5 +15,10 @@ namespace DunyaMutfagi.Save
         public long heartTimerStartUtcTicks;
         /// <summary>Kazanılmış seviyelerin kimlikleri (LevelData.id).</summary>
         public List<string> completedLevels = new List<string>();
+
+        [Header("Ayarlar")]
+        public bool musicOn = true;
+        public bool sfxOn = true;
+        public bool vibrationOn = true;
     }
 }

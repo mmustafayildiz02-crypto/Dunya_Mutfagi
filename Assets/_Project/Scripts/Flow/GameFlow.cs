@@ -26,6 +26,7 @@ namespace DunyaMutfagi.Flow
             SelectedLevel = level;
             startingBoosters.Clear();
             if (boosters != null) startingBoosters.AddRange(boosters);
+            UnityEngine.Time.timeScale = 1f;
             SceneManager.LoadScene(GameScene);
         }
 
@@ -34,6 +35,7 @@ namespace DunyaMutfagi.Flow
 
         public static void LoadMainMenu()
         {
+            UnityEngine.Time.timeScale = 1f; // pause'dan çıkılmış olabilir
             SceneManager.LoadScene(MainMenuScene);
         }
     }

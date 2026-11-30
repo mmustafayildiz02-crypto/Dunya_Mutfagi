@@ -194,6 +194,27 @@ namespace DunyaMutfagi.Core
             visual.localScale = Vector3.one;
         }
 
+        /// <summary>İpucu: görsel, verilen yöne doğru iki kez hafifçe dürtülür (konum değişmez).</summary>
+        public IEnumerator Nudge(Vector3 localDirection, float distance = 0.18f, float duration = 0.6f)
+        {
+            for (float t = 0; t < duration; t += Time.deltaTime)
+            {
+                if (!this) yield break;
+                // İki tepe: sin(2π·k) pozitif yarılar
+                float k = t / duration;
+                float wave = Mathf.Max(0f, Mathf.Sin(k * Mathf.PI * 4f));
+                visual.localPosition = localDirection * (wave * distance);
+                yield return null;
+            }
+            if (this) visual.localPosition = Vector3.zero;
+        }
+
+        /// <summary>İpucu dürtmesi yarıda kesilince görseli yerine oturtur.</summary>
+        public void ResetVisualOffset()
+        {
+            if (this && visual != null) visual.localPosition = Vector3.zero;
+        }
+
         IEnumerator Squash(Vector3 squashScale, float duration)
         {
             float half = duration * 0.5f;
