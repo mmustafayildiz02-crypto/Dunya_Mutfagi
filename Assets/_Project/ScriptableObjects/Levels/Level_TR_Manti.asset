@@ -25,7 +25,7 @@ MonoBehaviour:
   - Nane
   width: 8
   height: 8
-  moves: 25
+  moves: 20
   ingredients:
   - {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
   - {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
@@ -33,6 +33,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
   goals:
   - ingredient: {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
-    amount: 20
+    amount: 45
   - ingredient: {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
-    amount: 15
+    amount: 35

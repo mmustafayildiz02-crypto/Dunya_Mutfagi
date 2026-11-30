@@ -172,7 +172,15 @@ Kurallar (kodda sabit):
 - Seviye ortasında **en az bir hamle yapıldıktan sonra** yeniden başlamak ya da menüye dönmek de 1 can götürür.
 - Kazanınca kalan hamleler Bıçak ya da Tencereye dönüşüp patlar (GDD 6).
 
-> **Not:** Otomatik testte, hedef malzemeyi tercih eden basit bir oyuncu Mantı seviyesini 25 hamlenin 6'sında kazandı. Hamle ve hedef dengesinin gözden geçirilmesi önerilir.
+> **Denge (simülasyonla ayarlandı):** Türkiye seviyeleri, iki botla her biri yüzlerce kez oynatılarak ayarlandı. "Uzman" bot ipucu sisteminin en iyi hamlesini, "Rastgele" bot ise herhangi bir geçerli hamleyi oynar. Gerçek oyuncu ikisinin arasında bir yerdedir. Hedef eğri, Rastgele bot için kazanma oranının seviyeden seviyeye azalmasıdır:
+>
+> | Seviye | Hamle | Hedefler | Rastgele bot kazanır |
+> |---|---|---|---|
+> | Mantı | 20 | 45 Hamur, 35 Yoğurt | ~%89 |
+> | Lahmacun | 21 | 55 Kıyma, 45 Lavaş | ~%82 |
+> | Menemen | 19 | 50 Salça (domates), 45 Yeşil Biber, 30 Peynir | ~%72 |
+>
+> 4 taş türlü 8×8 tahtada zincirleme patlamalar çok sık olduğundan hedef adetleri yüksektir. Cihazda oynanınca yeniden gözden geçirin.
 
 ### 4.3 Sesler: `Resources/AudioLibrary`
 Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada birden fazla klip, ses seviyesi ve perde sapması ayarlanabilir.
@@ -206,7 +214,7 @@ Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada bird
 - **`AudioManager`**: Oyun açılınca kendiliğinden oluşur (`RuntimeInitializeOnLoadMethod`), sahneler arası kalıcıdır.
 
 ### 5.2 Araçlar
-- **Testler:** `Window › General › Test Runner › EditMode`. Şu an 29 test var.
+- **Testler:** `Window › General › Test Runner › EditMode`. Şu an 33 test var. `ContentTests`, `World.asset`'e bağlı her seviyeyi doğrular: en az 3 taş, hedefler tahtada, tabak katmanları hedeflere bağlı, kimlikler benzersiz. Yeni yemek eklenince kendiliğinden kapsanır.
   - Testler gerçek kayda ve saate dokunmaz. Bunun için `PlayerProgress.Clock` / `ConfigOverride` / `ResetForTests` ve `SaveSystem.DirectoryOverride` kancaları var; bunlar `internal`'dır ve yalnızca `DunyaMutfagi.Tests` erişebilir.
 - **Editör menüsü:** `Dunya Mutfagi › Kaydı Sil` ve `Dunya Mutfagi › Kayıt Klasörünü Aç`.
 - **Kayıt dosyası:** `Application.persistentDataPath/save.json`. Windows'ta: `%USERPROFILE%\AppData\LocalLow\<Şirket>\Dünya_Mutfağı\`.
@@ -224,8 +232,10 @@ Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada bird
 | Ses klipleri | `AudioLibrary` yuvaları boş | Game Designer |
 | Gerçek efektler | `VfxLibrary`'de yer tutucular var | Tech Artist |
 | Font / TextMeshPro | Varsayılan font kullanılıyor | UI Artist + Programcı |
-| Diğer 8 MVP yemeği | `World.asset`'te listede ama `LevelData` yok ("Yakında") | Game Designer + 3D Artist |
-| Seviye dengesi | Mantı kolay olabilir (bkz. 4.2) | Game Designer |
+| Türkiye (Mantı, Lahmacun, Menemen) | Oynanabilir; tabak katmanları ve taşlar yer tutucu | 3D Artist |
+| İtalya ve Meksika (6 MVP yemeği) | `World.asset`'te listede ama `LevelData` yok ("Yakında"); sıradaki iş | Programcı + Game Designer + 3D Artist |
+| Seviye dengesi | Simülasyonla ayarlandı (bkz. 4.2); cihazda doğrulanmalı | Game Designer |
+| Ortak taşlar | GDD v2.0'daki 8 taşın hepsi var (Lavaş, Yeşil Biber, Peynir, Mısır yeni). Menemen'deki yumurta taş değil, yalnızca kazanma katmanında | 3D Artist |
 | Tarifler ve Harita sekmeleri | Alt menüde görünüyor, işlevsiz | Tasarım kararı gerekli |
 | Şirket adı / paket kimliği | Player Settings'te hâlâ `DefaultCompany`; değişince kayıt yolu da değişir | Ekip kararı |
 | Android build ayarları | IL2CPP/ARM64, hedef FPS, kalite ayarları yapılmadı | Programcı |

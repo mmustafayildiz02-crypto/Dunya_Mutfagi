@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 442a3480382e9e740a8d2417fbd097e9, type: 3}
+  m_Name: Dish_TR_Menemen
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.DishData
+  dishName: Menemen
+  layers:
+  - name: Domates
+    prefab: {fileID: 401555785515835887, guid: 64c7d4922918481409512f684c52899f, type: 3}
+    mode: 1
+    drivenBy: {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+  - name: "Ye\u015Fil biber"
+    prefab: {fileID: 2365269244290389602, guid: ce0d88410d183b345ae393f55d93e6f9, type: 3}
+    mode: 0
+    drivenBy: {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
+  - name: Yumurta ve pul biber
+    prefab: {fileID: 8131875772831599159, guid: 504d19055ef4bd843b227034f3c8d09a, type: 3}
+    mode: 2
+    drivenBy: {fileID: 0}

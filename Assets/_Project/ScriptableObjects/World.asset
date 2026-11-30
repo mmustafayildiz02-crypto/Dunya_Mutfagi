@@ -23,9 +23,9 @@ MonoBehaviour:
       - name: "Mant\u0131"
         level: {fileID: 11400000, guid: 586e1a83a6b5e0a42a6983e89457ec68, type: 2}
       - name: Lahmacun
-        level: {fileID: 0}
+        level: {fileID: 11400000, guid: 62b5af5122d80f94a9afde4f0a686de7, type: 2}
       - name: Menemen
-        level: {fileID: 0}
+        level: {fileID: 11400000, guid: 0e5dfa0c544407a4cb420d7edc9d9c89, type: 2}
     - name: "\u0130talya"
       flagColor: {r: 0, g: 0.57254905, b: 0.27450982, a: 1}
       latLon: {x: 42.5, y: 12.5}

@@ -57,6 +57,27 @@ namespace DunyaMutfagi.UI
                 item.Bind(goal);
                 items.Add(item);
             }
+            FitGoals();
+        }
+
+        /// <summary>
+        /// Hedefler panele sığmazsa (ör. 3 hedefli seviyeler) öğeleri orantılı küçültür.
+        /// </summary>
+        void FitGoals()
+        {
+            var layout = goalContainer.GetComponent<HorizontalLayoutGroup>();
+            var panel = goalContainer as RectTransform;
+            if (layout == null || panel == null || items.Count == 0) return;
+
+            float itemWidth = ((RectTransform)goalItemTemplate.transform).sizeDelta.x;
+            float spacing = (items.Count - 1) * layout.spacing;
+            float available = panel.rect.width - layout.padding.horizontal - spacing;
+            float needed = items.Count * itemWidth;
+            float scale = needed > available && available > 0f ? available / needed : 1f;
+
+            layout.childScaleWidth = true;
+            layout.childScaleHeight = true;
+            foreach (var item in items) item.transform.localScale = Vector3.one * scale;
         }
 
         void Refresh()

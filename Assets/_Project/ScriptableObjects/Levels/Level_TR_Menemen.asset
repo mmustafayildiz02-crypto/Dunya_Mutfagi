@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d96131ecf219746bf4778fa9c8b462, type: 3}
+  m_Name: Level_TR_Menemen
+  m_EditorClassIdentifier: DunyaMutfagi::DunyaMutfagi.Data.LevelData
+  id: TR_Menemen
+  country: "T\xFCrkiye"
+  dishName: Menemen
+  dish: {fileID: 11400000, guid: c898a03252fd07247939fb115cd0a3fd, type: 2}
+  history: "Yumurta, domates ve biberin tavada pi\u015Firildi\u011Fi sevilen bir kahvalt\u0131 yeme\u011Fidir; so\u011Fan kullan\u0131m\u0131 evden eve de\u011Fi\u015Fir. Biber ya\u011Fda yumu\u015Fat\u0131l\u0131r, do\u011Franm\u0131\u015F domates eklenip suyunu biraz \xE7ekmesi beklenir. Ard\u0131ndan yumurtalar k\u0131r\u0131l\u0131r ve kar\u0131\u015Ft\u0131r\u0131larak ya da b\xFCt\xFCn b\u0131rak\u0131larak pi\u015Firilir. Sahanda, s\u0131cak ekmekle servis edilir."
+  keyIngredients:
+  - Yumurta
+  - Domates
+  - "Ye\u015Fil biber"
+  - "Zeytinya\u011F\u0131"
+  width: 8
+  height: 8
+  moves: 19
+  ingredients:
+  - {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+  - {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
+  - {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
+  - {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
+  goals:
+  - ingredient: {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
+    amount: 50
+  - ingredient: {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
+    amount: 45
+  - ingredient: {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
+    amount: 30
