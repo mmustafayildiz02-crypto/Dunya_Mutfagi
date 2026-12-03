@@ -38,3 +38,5 @@ MonoBehaviour:
   moldStart: 0
   moldSpreadEvery: 2
   moldMax: 16
+  dirtPattern: 0
+  filmPattern: 4

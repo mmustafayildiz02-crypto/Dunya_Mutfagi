@@ -254,6 +254,268 @@ namespace DunyaMutfagi.Core
             if (root) Destroy(root.gameObject);
         }
 
+        // ---------- Streç film ----------
+
+        // Sarılmış paket hissi: taşın önünden geçen parlak çapraz bantlar, kenar çerçevesi ve ışık çizgisi.
+        // Not: placeholder malzeme opak olduğundan bantlar ince tutuldu; taşın rengi aralardan seçilir.
+        static readonly Color FilmBand = new Color(0.86f, 0.93f, 0.98f);
+        static readonly Color FilmEdge = new Color(0.74f, 0.84f, 0.92f);
+        static readonly Color FilmShine = new Color(1f, 1f, 1f);
+
+        Transform filmRoot;
+
+        public bool IsFilmed => filmRoot != null;
+
+        /// <summary>Streç film kaplamasını ekler/kaldırır. animate: kaldırılırken gerilip yırtılır.</summary>
+        public void SetFilm(bool on, bool animate)
+        {
+            if (on)
+            {
+                if (filmRoot != null) return;
+                filmRoot = new GameObject("Film").transform;
+                filmRoot.SetParent(visual, false);
+                const float z = -0.36f, s = 0.86f, t = 0.07f;
+                // Çapraz bantlar
+                AddPart(filmRoot, PrimitiveType.Cube, FilmBand, new Vector3(s * 1.2f, 0.13f, 0.03f),
+                    new Vector3(0f, 0f, z), Quaternion.Euler(0f, 0f, 35f), 0f, 0.95f);
+                AddPart(filmRoot, PrimitiveType.Cube, FilmBand, new Vector3(s * 1.2f, 0.13f, 0.03f),
+                    new Vector3(0f, 0f, z - 0.01f), Quaternion.Euler(0f, 0f, -35f), 0f, 0.95f);
+                // Kenar çerçevesi
+                AddPart(filmRoot, PrimitiveType.Cube, FilmEdge, new Vector3(s, t, 0.03f), new Vector3(0f, s * 0.5f, z), Quaternion.identity, 0f, 0.9f);
+                AddPart(filmRoot, PrimitiveType.Cube, FilmEdge, new Vector3(s, t, 0.03f), new Vector3(0f, -s * 0.5f, z), Quaternion.identity, 0f, 0.9f);
+                AddPart(filmRoot, PrimitiveType.Cube, FilmEdge, new Vector3(t, s, 0.03f), new Vector3(s * 0.5f, 0f, z), Quaternion.identity, 0f, 0.9f);
+                AddPart(filmRoot, PrimitiveType.Cube, FilmEdge, new Vector3(t, s, 0.03f), new Vector3(-s * 0.5f, 0f, z), Quaternion.identity, 0f, 0.9f);
+                // Işık çizgisi (sol üst)
+                AddPart(filmRoot, PrimitiveType.Cube, FilmShine, new Vector3(0.28f, 0.035f, 0.02f),
+                    new Vector3(-0.2f, 0.27f, z - 0.03f), Quaternion.Euler(0f, 0f, -35f), 0f, 1f);
+                if (animate && Application.isPlaying) StartCoroutine(GrowMold(filmRoot, 0.3f));
+            }
+            else
+            {
+                if (filmRoot == null) return;
+                var root = filmRoot;
+                filmRoot = null;
+                if (animate && Application.isPlaying) StartCoroutine(TearFilm(root, 0.25f));
+                else if (Application.isPlaying) Destroy(root.gameObject);
+                else DestroyImmediate(root.gameObject);
+            }
+        }
+
+        /// <summary>Film gerilir (genişler, yassılaşır) ve kopup kaybolur.</summary>
+        static IEnumerator TearFilm(Transform root, float duration)
+        {
+            for (float t = 0; t < duration; t += Time.deltaTime)
+            {
+                if (!root) yield break;
+                float k = t / duration;
+                float grow = Mathf.Lerp(1f, 1.35f, k);
+                root.localScale = new Vector3(grow, grow * (1f - k * k), 1f);
+                root.localRotation = Quaternion.Euler(0f, 0f, 12f * k);
+                yield return null;
+            }
+            if (root) Destroy(root.gameObject);
+        }
+
+        // ---------- Buz bloğu ----------
+
+        // Buz küpü: parlak açık mavi çekirdek, ışık çizgileri; 2. kat çekirdeği saran kalın buz kabuğudur.
+        // Kabuk kırılınca çekirdekte çatlak izi kalır.
+        public static readonly Color IceCore = new Color(0.74f, 0.89f, 0.98f);
+        static readonly Color IceShell = new Color(0.56f, 0.76f, 0.93f);
+        static readonly Color IceCrack = new Color(0.42f, 0.60f, 0.80f);
+        static readonly Color IceShine = new Color(1f, 1f, 1f);
+
+        Transform iceShell;
+
+        public bool IsIce { get; private set; }
+        public int IceLayers { get; private set; }
+
+        /// <summary>Taş yerine buz bloğu kurar (malzemesi yoktur).</summary>
+        public void InitIce(Vector2Int gridPos, int layers, Material shadowMaterial = null)
+        {
+            Ingredient = null;
+            Type = Board.Ice;
+            Special = SpecialKind.None;
+            GridPos = gridPos;
+            IsIce = true;
+            name = "Ice";
+
+            visual = new GameObject("Visual").transform;
+            visual.SetParent(transform, false);
+            AddPart(visual, PrimitiveType.Cube, IceCore, new Vector3(0.78f, 0.78f, 0.4f), Vector3.zero, Quaternion.identity, 0f, 0.95f).name = "Core";
+            AddPart(visual, PrimitiveType.Cube, IceShine, new Vector3(0.3f, 0.05f, 0.02f),
+                new Vector3(-0.16f, 0.24f, -0.22f), Quaternion.Euler(0f, 0f, -35f), 0f, 1f);
+            AddPart(visual, PrimitiveType.Cube, IceShine, new Vector3(0.12f, 0.04f, 0.02f),
+                new Vector3(0.05f, 0.27f, -0.22f), Quaternion.Euler(0f, 0f, -35f), 0f, 1f);
+            if (shadowMaterial != null)
+                BlobShadow.Create(visual, shadowMaterial, SurfaceZ, new Vector2(0.06f, -0.12f), 1.05f);
+            SetIceLayers(layers, animate: false);
+        }
+
+        /// <summary>Kat sayısını günceller. animate: kabuk kırılırken dağılır, çekirdek sarsılır.</summary>
+        public void SetIceLayers(int layers, bool animate)
+        {
+            if (!IsIce) return;
+            int before = IceLayers;
+            IceLayers = layers;
+
+            if (layers >= 2 && iceShell == null)
+            {
+                iceShell = new GameObject("Shell").transform;
+                iceShell.SetParent(visual, false);
+                const float z = -0.25f, s = 0.92f, t = 0.14f;
+                AddPart(iceShell, PrimitiveType.Cube, IceShell, new Vector3(s, t, 0.12f), new Vector3(0f, (s - t) * 0.5f, z), Quaternion.identity, 0f, 0.9f);
+                AddPart(iceShell, PrimitiveType.Cube, IceShell, new Vector3(s, t, 0.12f), new Vector3(0f, -(s - t) * 0.5f, z), Quaternion.identity, 0f, 0.9f);
+                AddPart(iceShell, PrimitiveType.Cube, IceShell, new Vector3(t, s, 0.12f), new Vector3((s - t) * 0.5f, 0f, z), Quaternion.identity, 0f, 0.9f);
+                AddPart(iceShell, PrimitiveType.Cube, IceShell, new Vector3(t, s, 0.12f), new Vector3(-(s - t) * 0.5f, 0f, z), Quaternion.identity, 0f, 0.9f);
+                // Çapraz buz bandı: iki katlı olduğu uzaktan da okunsun
+                AddPart(iceShell, PrimitiveType.Cube, IceShell, new Vector3(s * 1.15f, 0.1f, 0.06f), new Vector3(0f, 0f, z - 0.02f), Quaternion.Euler(0f, 0f, 45f), 0f, 0.9f);
+            }
+            else if (layers < 2 && iceShell != null)
+            {
+                var root = iceShell;
+                iceShell = null;
+                if (animate && Application.isPlaying) StartCoroutine(PuffMold(root, 0.25f));
+                else if (Application.isPlaying) Destroy(root.gameObject);
+                else DestroyImmediate(root.gameObject);
+            }
+
+            if (layers == 1 && before >= 2)
+            {
+                // Çatlak izi
+                AddPart(visual, PrimitiveType.Cube, IceCrack, new Vector3(0.42f, 0.035f, 0.02f),
+                    new Vector3(0.06f, -0.04f, -0.21f), Quaternion.Euler(0f, 0f, 58f), 0f, 0.5f).name = "Crack";
+                AddPart(visual, PrimitiveType.Cube, IceCrack, new Vector3(0.24f, 0.03f, 0.02f),
+                    new Vector3(-0.08f, -0.12f, -0.21f), Quaternion.Euler(0f, 0f, -20f), 0f, 0.5f).name = "Crack";
+                if (animate && Application.isPlaying) StartCoroutine(Shake(0.2f));
+            }
+        }
+
+        // ---------- Taşan tencere ----------
+
+        // Döküm tencere: koyu gövde, iki kulp, üstünde kabaran beyaz köpük ve önünde taşmaya kalan hamle sayısı.
+        // Güçlendirici Tencere (kırmızı kapak, malzeme renginde) ile karışmasın diye koyu ve köpüklü.
+        public static readonly Color PotBody = new Color(0.27f, 0.29f, 0.33f);
+        static readonly Color PotRim = new Color(0.42f, 0.45f, 0.50f);
+        public static readonly Color PotFoam = new Color(0.98f, 0.96f, 0.90f);
+        static readonly Color PotWarn = new Color(0.95f, 0.30f, 0.18f);
+
+        TMPro.TextMeshPro potLabel;
+        Transform potFoam;
+
+        public bool IsPot { get; private set; }
+        public int PotTimer { get; private set; }
+
+        /// <summary>Taş yerine tencere kurar (malzemesi yoktur).</summary>
+        public void InitPot(Vector2Int gridPos, int timer, Material shadowMaterial = null)
+        {
+            Ingredient = null;
+            Type = Board.Pot;
+            Special = SpecialKind.None;
+            GridPos = gridPos;
+            IsPot = true;
+            name = "Pot";
+
+            visual = new GameObject("Visual").transform;
+            visual.SetParent(transform, false);
+            // Gövde (önden bakınca yuvarlatılmış kare), ağız kenarı ve kulplar
+            AddPart(visual, PrimitiveType.Cube, PotBody, new Vector3(0.74f, 0.72f, 0.4f), new Vector3(0f, -0.08f, 0f), Quaternion.identity, 0.6f, 0.6f).name = "Body";
+            AddPart(visual, PrimitiveType.Cube, PotRim, new Vector3(0.86f, 0.1f, 0.42f), new Vector3(0f, 0.28f, 0f), Quaternion.identity, 0.7f, 0.7f).name = "Rim";
+            AddPart(visual, PrimitiveType.Cube, PotRim, new Vector3(0.12f, 0.12f, 0.2f), new Vector3(-0.44f, 0.12f, 0f), Quaternion.identity, 0.7f, 0.7f);
+            AddPart(visual, PrimitiveType.Cube, PotRim, new Vector3(0.12f, 0.12f, 0.2f), new Vector3(0.44f, 0.12f, 0f), Quaternion.identity, 0.7f, 0.7f);
+            // Kabaran köpük: ağzın üstünde dört top; sayaç azaldıkça büyür, taşınca fışkırır
+            potFoam = new GameObject("Foam").transform;
+            potFoam.SetParent(visual, false);
+            potFoam.localPosition = new Vector3(0f, 0.33f, -0.05f);
+            AddPart(potFoam, PrimitiveType.Sphere, PotFoam, new Vector3(0.36f, 0.28f, 0.32f), new Vector3(-0.22f, 0f, 0f), Quaternion.identity);
+            AddPart(potFoam, PrimitiveType.Sphere, PotFoam, new Vector3(0.44f, 0.32f, 0.34f), new Vector3(0f, 0.03f, 0f), Quaternion.identity);
+            AddPart(potFoam, PrimitiveType.Sphere, PotFoam, new Vector3(0.34f, 0.26f, 0.3f), new Vector3(0.23f, 0f, 0f), Quaternion.identity);
+            // Kenardan sarkan damla: köpüğün taşmak üzere olduğu okunsun
+            AddPart(potFoam, PrimitiveType.Sphere, PotFoam, new Vector3(0.14f, 0.2f, 0.14f), new Vector3(0.3f, -0.12f, -0.12f), Quaternion.identity);
+
+            var labelGo = new GameObject("Timer");
+            labelGo.transform.SetParent(visual, false);
+            labelGo.transform.localPosition = new Vector3(0f, -0.1f, -0.22f);
+            potLabel = labelGo.AddComponent<TMPro.TextMeshPro>();
+            potLabel.alignment = TMPro.TextAlignmentOptions.Center;
+            potLabel.fontSize = 4.6f;
+            potLabel.fontStyle = TMPro.FontStyles.Bold;
+            potLabel.rectTransform.sizeDelta = new Vector2(0.7f, 0.5f);
+            potLabel.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            potLabel.outlineWidth = 0.22f;
+
+            if (shadowMaterial != null)
+                BlobShadow.Create(visual, shadowMaterial, SurfaceZ, new Vector2(0.06f, -0.12f), 1.05f);
+            SetPotTimer(timer);
+        }
+
+        /// <summary>Sayacı günceller; az kalınca sayı kırmızılaşır ve köpük kabarır.</summary>
+        public void SetPotTimer(int timer)
+        {
+            if (!IsPot) return;
+            PotTimer = timer;
+            if (potLabel != null)
+            {
+                potLabel.text = timer.ToString();
+                SetPotLabelColor(timer <= 2);
+            }
+            if (potFoam != null)
+                potFoam.localScale = Vector3.one * PotFoamScale(timer);
+        }
+
+        /// <summary>Köpük sayaç azaldıkça kabarır: 5+ hamlede normal, son hamlede en büyük.</summary>
+        static float PotFoamScale(int timer) =>
+            timer <= 1 ? 1.5f : timer == 2 ? 1.3f : timer == 3 ? 1.15f : timer == 4 ? 1.05f : 1f;
+
+        /// <summary>Normalde beyaz sayı koyu çizgili; uyarıda kırmızı sayı beyaz çizgili (koyu gövdede okunsun).</summary>
+        void SetPotLabelColor(bool warn)
+        {
+            potLabel.color = warn ? PotWarn : Color.white;
+            potLabel.outlineColor = warn ? (Color32)Color.white : (Color32)new Color(0.12f, 0.12f, 0.14f);
+        }
+
+        /// <summary>Taşma: köpük fışkırır, tencere sarsılır, kısa süre "−3" yazar, sonra sayaç geri gelir.</summary>
+        public void PlayPotOverflow(int penalty)
+        {
+            if (!IsPot || !Application.isPlaying) return;
+            StartCoroutine(PotOverflowRoutine(penalty));
+        }
+
+        IEnumerator PotOverflowRoutine(int penalty)
+        {
+            int timer = PotTimer;
+            if (potLabel != null)
+            {
+                potLabel.text = $"-{penalty}"; // düz tire: fontta U+2212 yok
+                SetPotLabelColor(warn: true);
+            }
+            StartCoroutine(Shake(0.35f));
+            const float duration = 0.5f;
+            float from = PotFoamScale(1), to = PotFoamScale(timer);
+            for (float t = 0; t < duration; t += Time.deltaTime)
+            {
+                if (!this) yield break;
+                float k = t / duration;
+                // Fışkırır, sonra yeni sayacın köpük boyuna iner
+                if (potFoam != null) potFoam.localScale = Vector3.one * (Mathf.Lerp(from, to, k) + Mathf.Sin(k * Mathf.PI) * 0.9f);
+                yield return null;
+            }
+            if (!this) yield break;
+            yield return new WaitForSeconds(0.3f);
+            if (this && PotTimer == timer) SetPotTimer(timer);
+        }
+
+        IEnumerator Shake(float duration)
+        {
+            for (float t = 0; t < duration; t += Time.deltaTime)
+            {
+                if (!this) yield break;
+                visual.localPosition = new Vector3(Mathf.Sin(t * 90f) * 0.05f * (1f - t / duration), 0f, 0f);
+                yield return null;
+            }
+            if (this) visual.localPosition = Vector3.zero;
+        }
+
         // ---------- Animasyonlar ----------
         // Not: taş bir animasyonun ortasında yok edilebilir (ör. güçlendiriciye dönüşüm);
         // her beklemeden sonra "if (!this) yield break;" animasyonu güvenle bitirir.

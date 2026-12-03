@@ -74,6 +74,31 @@ namespace DunyaMutfagi.Core
         /// <summary>Küf bir taşa yayıldığında (hücre). Efekt/ses için.</summary>
         public event Action<Vector2Int> MoldSpread;
 
+        /// <summary>Bir hücrenin zeminindeki leke temizlendiğinde (hücre). Hedef sayacı, efekt ve ses için.</summary>
+        public event Action<Vector2Int> DirtCleaned;
+
+        /// <summary>Bir taşın streç filmi yırtıldığında (hücre). Efekt/ses için.</summary>
+        public event Action<Vector2Int> FilmTorn;
+
+        /// <summary>Bir buz bloğu çatladığında (hücre, kalan kat). 0 kat = kırıldı; hedef sayacı, efekt ve ses için.</summary>
+        public event Action<Vector2Int, int> IceCracked;
+
+        /// <summary>Bir tencere ocaktan alındığında (hücre). Hedef sayacı, efekt ve ses için.</summary>
+        public event Action<Vector2Int> PotRemoved;
+
+        /// <summary>Bir tencere taştığında (hücre). Oyuncu PotRules.OverflowPenalty hamle kaybeder.</summary>
+        public event Action<Vector2Int> PotOverflowed;
+
+        [Header("Taşan tencere")]
+        [Tooltip("Tencere taştıktan sonra oyuncunun görmesi için bekleme (sn).")]
+        [SerializeField] float potOverflowPause = 0.6f;
+
+        [Header("Kirli tezgâh")]
+        [Tooltip("Lekenin hücreye göre boyutu.")]
+        [SerializeField] float dirtStainSize = 1f;
+        [Tooltip("Leke silinme animasyonu (sn).")]
+        [SerializeField] float dirtWipeDuration = 0.3f;
+
         [Header("Küf")]
         [Tooltip("Küf yayıldıktan sonra oyuncunun görmesi için bekleme (sn).")]
         [SerializeField] float moldSpreadPause = 0.35f;
@@ -94,6 +119,8 @@ namespace DunyaMutfagi.Core
         Vector2 dragStartScreen;
         bool moldCleanedThisMove;
         int movesWithoutMoldCleaning;
+        DirtStain[,] dirtStains;
+        Material dirtMaterial;
 
         int TypeCount => Level.ingredients.Count;
 
@@ -118,7 +145,7 @@ namespace DunyaMutfagi.Core
             if (boosters == null || boosters.Count == 0) return;
             var candidates = new List<Vector2Int>();
             foreach (var p in Board.AllCells())
-                if (Board.GetSpecial(p) == SpecialKind.None && !Board.IsMoldy(p)) candidates.Add(p);
+                if (Board.GetSpecial(p) == SpecialKind.None && FilmRules.IsFree(Board, p)) candidates.Add(p);
 
             foreach (var kind in boosters)
             {
@@ -147,7 +174,7 @@ namespace DunyaMutfagi.Core
 
             var candidates = new List<Vector2Int>();
             foreach (var p in Board.AllCells())
-                if (Board.GetSpecial(p) == SpecialKind.None && Board[p] >= 0 && !Board.IsMoldy(p)) candidates.Add(p);
+                if (Board.GetSpecial(p) == SpecialKind.None && Board[p] >= 0 && FilmRules.IsFree(Board, p)) candidates.Add(p);
 
             var converted = new HashSet<Vector2Int>();
             for (int i = 0; i < movesLeft && candidates.Count > 0; i++)
@@ -191,6 +218,11 @@ namespace DunyaMutfagi.Core
                     Board.FillWithoutMatches(TypeCount, rng); // küf ekmek için taş tipleri gerekir
                     MoldRules.Seed(Board, Level.moldStart, rng);
                 }
+                DirtRules.Apply(Board, Level.dirtPattern);
+                IceRules.Apply(Board, Level.icePattern, Level.iceLayers);
+                PotRules.Apply(Board, Level.potPattern, Level.potTimer);
+                FilmRules.Apply(Board, Level.filmPattern);
+                SpawnDirtStains();
             }
             tiles = new Tile[Level.width, Level.height];
             MoldRules.FillPlayable(Board, TypeCount, rng);
@@ -199,6 +231,44 @@ namespace DunyaMutfagi.Core
             {
                 var tile = SpawnTile(p, GridToLocal(p));
                 StartCoroutine(tile.Appear(appearDuration));
+            }
+        }
+
+        /// <summary>Lekeli zemin hücrelerine leke görseli koyar (eskileri siler). Leke taşa değil zemine bağlıdır.</summary>
+        void SpawnDirtStains()
+        {
+            if (dirtStains != null)
+                foreach (var s in dirtStains)
+                    if (s != null) Destroy(s.gameObject);
+            dirtStains = new DirtStain[Board.Width, Board.Height];
+            if (Board.DirtCount == 0) return;
+
+            if (dirtMaterial == null) dirtMaterial = DirtStain.CreateMaterial(shadowMaterial);
+            foreach (var p in Board.AllCells())
+                if (Board.IsDirty(p))
+                    dirtStains[p.x, p.y] = DirtStain.Create(transform, dirtMaterial, GridToLocal(p), Tile.SurfaceZ,
+                        dirtStainSize * cellSize, p.x * 31 + p.y * 17);
+        }
+
+        void OnDestroy()
+        {
+            if (dirtMaterial != null) Destroy(dirtMaterial);
+        }
+        void OnFilmTorn(Vector2Int c)
+        {
+            tiles[c.x, c.y]?.SetFilm(false, animate: true);
+            FilmTorn?.Invoke(c);
+        }
+
+        /// <summary>Patlayan hücrelerin altındaki lekeleri temizler.</summary>
+        void CleanDirt(IEnumerable<Vector2Int> popped)
+        {
+            foreach (var c in DirtRules.Clean(Board, popped))
+            {
+                var stain = dirtStains?[c.x, c.y];
+                if (stain != null) stain.Wipe(dirtWipeDuration);
+                if (dirtStains != null) dirtStains[c.x, c.y] = null;
+                DirtCleaned?.Invoke(c);
             }
         }
 
@@ -222,9 +292,22 @@ namespace DunyaMutfagi.Core
             go.transform.SetParent(transform, false);
             go.transform.localPosition = localPosition;
             var tile = go.AddComponent<Tile>();
+            if (type == Board.Ice)
+            {
+                tile.InitIce(gridPos, Board.IceLayers(gridPos), shadowMaterial);
+                tiles[gridPos.x, gridPos.y] = tile;
+                return tile;
+            }
+            if (type == Board.Pot)
+            {
+                tile.InitPot(gridPos, Board.PotTimer(gridPos), shadowMaterial);
+                tiles[gridPos.x, gridPos.y] = tile;
+                return tile;
+            }
             var ingredient = type >= 0 ? Level.ingredients[type] : null;
             tile.Init(ingredient, type, Board.GetSpecial(gridPos), gridPos, shadowMaterial);
             if (Board.IsMoldy(gridPos)) tile.SetMold(true, animate: false);
+            if (Board.IsFilmed(gridPos)) tile.SetFilm(true, animate: false);
             tiles[gridPos.x, gridPos.y] = tile;
             return tile;
         }
@@ -410,7 +493,7 @@ namespace DunyaMutfagi.Core
                     var converted = new List<Vector2Int>();
                     foreach (var c in Board.AllCells())
                     {
-                        if (Board[c] != type || Board.GetSpecial(c) != SpecialKind.None || Board.IsMoldy(c)) continue;
+                        if (Board[c] != type || Board.GetSpecial(c) != SpecialKind.None || !FilmRules.IsFree(Board, c)) continue;
                         var kind = partnerKind.IsKnife()
                             ? (rng.Next(2) == 0 ? SpecialKind.KnifeHorizontal : SpecialKind.KnifeVertical)
                             : partnerKind;
@@ -460,6 +543,20 @@ namespace DunyaMutfagi.Core
                 }
             }
 
+            // Her hamlede tencerelerin sayacı azalır; 0'a inen taşar (hamle cezası, sayaç başa döner)
+            if (afterPlayerMove && Board.PotCount > 0)
+            {
+                var overflowed = PotRules.Tick(Board, Level.potTimer);
+                foreach (var p in Board.AllCells())
+                    if (Board.IsPot(p)) tiles[p.x, p.y]?.SetPotTimer(Board.PotTimer(p));
+                foreach (var p in overflowed)
+                {
+                    tiles[p.x, p.y]?.PlayPotOverflow(PotRules.OverflowPenalty);
+                    PotOverflowed?.Invoke(p);
+                }
+                if (overflowed.Count > 0) yield return new WaitForSeconds(potOverflowPause);
+            }
+
             if (!Board.HasPossibleMove())
                 yield return Reshuffle();
 
@@ -491,6 +588,38 @@ namespace DunyaMutfagi.Core
                 if (!blastCenter.HasValue) blastCenter = p;
             }
 
+            // Filmli taşlar patlamaz; filmleri yırtılır, taş yerinde kalır (güçlendiricinin doğacağı hücre de)
+            foreach (var s in spawns)
+                if (FilmRules.TearAt(Board, s.Position)) OnFilmTorn(s.Position);
+            foreach (var c in FilmRules.ExtractAndTear(Board, cells))
+                OnFilmTorn(c);
+
+            // Buz blokları patlamaz; onlar ve patlayan taşların komşusu olan buzlar bir kat çatlar
+            var icePops = new List<IEnumerator>();
+            foreach (var (c, left) in IceRules.ExtractAndCrack(Board, cells))
+            {
+                var ice = tiles[c.x, c.y];
+                if (left > 0) ice?.SetIceLayers(left, animate: true);
+                else if (ice != null)
+                {
+                    icePops.Add(ice.Pop(popDuration));
+                    tiles[c.x, c.y] = null; // hücre boşaldı (IceRules), üstündekiler düşer
+                }
+                IceCracked?.Invoke(c, left);
+            }
+
+            // Tencereler patlamaz; onlar ve patlayan taşların komşusu olan tencereler ocaktan alınır
+            foreach (var c in PotRules.ExtractAndRemove(Board, cells))
+            {
+                var pot = tiles[c.x, c.y];
+                if (pot != null)
+                {
+                    icePops.Add(pot.Pop(popDuration));
+                    tiles[c.x, c.y] = null; // hücre boşaldı, üstündekiler düşer
+                }
+                PotRemoved?.Invoke(c);
+            }
+
             // Küflü taşlar patlamaz; onlar ve patlayan taşların komşusu olan küflüler temizlenir
             foreach (var c in MoldRules.ExtractAndClean(Board, cells))
             {
@@ -499,11 +628,14 @@ namespace DunyaMutfagi.Core
                 MoldCleaned?.Invoke(c);
             }
 
+            // Patlayan taşların altındaki lekeler temizlenir (küflü taş patlamadığı için altındaki leke kalır)
+            CleanDirt(cells);
+
             CellsCleared?.Invoke(cascadeStep++);
 
             // 1) Patlat (güçlendirici varsa merkezden dışa doğru dalga halinde)
             var counts = new Dictionary<IngredientData, int>();
-            var pops = new List<IEnumerator>();
+            var pops = icePops;
             foreach (var c in cells)
             {
                 var tile = tiles[c.x, c.y];

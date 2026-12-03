@@ -70,23 +70,25 @@ namespace DunyaMutfagi.EditorTools
             collected = new int[level.goals.Count];
             Build(fresh: true);
 
-            for (int m = 0; m < moves; m++)
+            int left = moves;
+            while (left > 0)
             {
                 bool found = expert
                     ? HintFinder.TryFindBestMove(board, t => t >= 0 && goalOfType[t] >= 0, out var a, out var b)
                     : TryRandomMove(out a, out b);
-                if (!found || !board.IsValidSwap(a, b)) { Build(fresh: false); m--; continue; } // oyunda da karıştırılır
+                if (!found || !board.IsValidSwap(a, b)) { Build(fresh: false); continue; } // oyunda da karıştırılır
 
                 // BoardController.SwapRoutine: a'daki taş b'ye kayar
+                left--;
                 moldCleanedThisMove = false;
                 board.Swap(a, b);
                 var sa = board.GetSpecial(a);
                 var sb = board.GetSpecial(b);
                 if (sa == SpecialKind.Hat || sb == SpecialKind.Hat || (sa != SpecialKind.None && sb != SpecialKind.None))
                     ActivateSwapSpecials(moved: b, other: a);
-                ResolveCascade(moved: b, other: a, afterPlayerMove: true);
+                left = Mathf.Max(0, left - ResolveCascade(moved: b, other: a, afterPlayerMove: true) * PotRules.OverflowPenalty);
 
-                if (GoalsDone()) return moves - m - 1;
+                if (GoalsDone()) return left;
             }
             return -1;
         }
@@ -95,7 +97,7 @@ namespace DunyaMutfagi.EditorTools
         {
             for (int i = 0; i < collected.Length; i++)
                 if (collected[i] < level.goals[i].amount) return false;
-            return true;
+            return board.DirtCount == 0 && board.IceCount == 0 && board.PotCount == 0; // lekeler temizlenmeli, buzlar kırılmalı, tencereler alınmalı
         }
 
         /// <param name="fresh">true: yeni tahta, küf ekilir. false: karıştırma, küf yerinde kalır.</param>
@@ -111,6 +113,10 @@ namespace DunyaMutfagi.EditorTools
                     board.FillWithoutMatches(typeCount, rng);
                     MoldRules.Seed(board, level.moldStart, rng);
                 }
+                DirtRules.Apply(board, level.dirtPattern); // rastgele sayı kullanmaz
+                IceRules.Apply(board, level.icePattern, level.iceLayers); // rastgele sayı kullanmaz
+                PotRules.Apply(board, level.potPattern, level.potTimer); // rastgele sayı kullanmaz
+                FilmRules.Apply(board, level.filmPattern); // rastgele sayı kullanmaz
             }
             MoldRules.FillPlayable(board, typeCount, rng);
         }
@@ -159,7 +165,7 @@ namespace DunyaMutfagi.EditorTools
                     int type = SpecialResolver.MostCommonType(board);
                     foreach (var c in board.AllCells().ToList())
                     {
-                        if (board[c] != type || board.GetSpecial(c) != SpecialKind.None || board.IsMoldy(c)) continue;
+                        if (board[c] != type || board.GetSpecial(c) != SpecialKind.None || !FilmRules.IsFree(board, c)) continue;
                         var kind = partnerKind.IsKnife()
                             ? (rng.Next(2) == 0 ? SpecialKind.KnifeHorizontal : SpecialKind.KnifeVertical)
                             : partnerKind;
@@ -177,7 +183,8 @@ namespace DunyaMutfagi.EditorTools
             Clear(cells, new List<SpecialSpawn>(), activated);
         }
 
-        void ResolveCascade(Vector2Int? moved, Vector2Int? other, bool afterPlayerMove = false)
+        /// <summary>Zincirleme patlamaları çözer; oyuncu hamlesinden sonra taşan tencere sayısını döner.</summary>
+        int ResolveCascade(Vector2Int? moved, Vector2Int? other, bool afterPlayerMove = false)
         {
             var matches = MatchFinder.FindAll(board);
             while (matches.Count > 0)
@@ -190,7 +197,9 @@ namespace DunyaMutfagi.EditorTools
             if (afterPlayerMove && level.HasMold)
                 MoldRules.AfterMove(board, moldCleanedThisMove, ref movesWithoutMoldCleaning,
                     level.moldSpreadEvery, level.moldMax, rng);
+            int overflowed = afterPlayerMove && board.PotCount > 0 ? PotRules.Tick(board, level.potTimer).Count : 0;
             if (!board.HasPossibleMove()) Build(fresh: false);
+            return overflowed;
         }
 
         void Clear(HashSet<Vector2Int> cells, List<SpecialSpawn> spawns, HashSet<Vector2Int> activated)
@@ -203,7 +212,12 @@ namespace DunyaMutfagi.EditorTools
                     cells.UnionWith(SpecialResolver.EffectArea(board, s.Position));
             }
             SpecialResolver.Expand(board, cells, protectedCells, activated);
+            foreach (var s in spawns) FilmRules.TearAt(board, s.Position);
+            FilmRules.ExtractAndTear(board, cells); // filmli taş patlamaz, filmi yırtılır
+            IceRules.ExtractAndCrack(board, cells); // buz patlamaz, bir katı çatlar; kırılan hücre boşalır
+            PotRules.ExtractAndRemove(board, cells); // tencere patlamaz, ocaktan alınır; hücre boşalır
             if (MoldRules.ExtractAndClean(board, cells).Count > 0) moldCleanedThisMove = true;
+            DirtRules.Clean(board, cells);
 
             // Oyundaki gibi say: renkli taşlar (güçlendiriciler dahil) sayılır, Şapka sayılmaz
             foreach (var c in cells)

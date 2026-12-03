@@ -141,19 +141,34 @@ namespace DunyaMutfagi.Tests
         }
 
         [Test]
-        public void World_FirstTenLevelsHaveNoMold_LaterOnesDo()
+        public void World_ObstaclesFollowCountryPlan()
         {
+            // Karar (2026-12-03): Türkiye engelsiz; Fas küf, Meksika buz (ülkenin 1. yemeği engelsiz)
             var world = UnityEditor.AssetDatabase.LoadAssetAtPath<Data.WorldData>("Assets/_Project/ScriptableObjects/World.asset");
-            int index = 0;
+            int checkedLevels = 0;
             foreach (var country in world.CountriesInOrder())
-                foreach (var dish in country.dishes)
+                for (int i = 0; i < country.dishes.Count; i++)
                 {
-                    if (dish.level == null) continue;
-                    if (index < 10) Assert.IsFalse(dish.level.HasMold, $"{dish.level.id}: ilk 10 bölümde küf olmamalı");
-                    else Assert.IsTrue(dish.level.HasMold, $"{dish.level.id}: 11. bölümden sonra küf olmalı");
-                    index++;
+                    var level = country.dishes[i].level;
+                    if (level == null) continue;
+                    if (level.id.StartsWith("TR_"))
+                        Assert.IsFalse(level.HasMold || level.HasDirt || level.HasFilm || level.HasIce, $"{level.id}: Türkiye engelsiz olmalı");
+                    else if (level.id.StartsWith("MA_"))
+                        Assert.AreEqual(i > 0, level.HasMold, $"{level.id}: Fas'ta küf 2. yemekten başlar");
+                    else if (level.id.StartsWith("MX_"))
+                    {
+                        Assert.IsFalse(level.HasMold, $"{level.id}: Meksika'da küf olmamalı");
+                        Assert.AreEqual(i > 0, level.HasIce, $"{level.id}: Meksika'da buz 2. yemekten başlar");
+                    }
+                    else if (level.id.StartsWith("AR_"))
+                    {
+                        Assert.IsFalse(level.HasMold, $"{level.id}: Arjantin'de küf olmamalı");
+                        Assert.AreEqual(i > 0, level.HasPot, $"{level.id}: Arjantin'de tencere 2. yemekten başlar");
+                    }
+                    else continue;
+                    checkedLevels++;
                 }
-            Assert.Greater(index, 10);
+            Assert.AreEqual(12, checkedLevels);
         }
 
         [Test]

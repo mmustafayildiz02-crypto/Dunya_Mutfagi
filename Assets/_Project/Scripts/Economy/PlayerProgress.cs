@@ -203,6 +203,34 @@ namespace DunyaMutfagi.Economy
             set { EnsureLoaded(); if (data.moldTutorialDone == value) return; data.moldTutorialDone = value; Commit(); }
         }
 
+        /// <summary>Kirli tezgâh engelinin tek satırlık tanıtımı görüldü mü?</summary>
+        public static bool DirtTutorialDone
+        {
+            get { EnsureLoaded(); return data.dirtTutorialDone; }
+            set { EnsureLoaded(); if (data.dirtTutorialDone == value) return; data.dirtTutorialDone = value; Commit(); }
+        }
+
+        /// <summary>Streç film engelinin tek satırlık tanıtımı görüldü mü?</summary>
+        public static bool FilmTutorialDone
+        {
+            get { EnsureLoaded(); return data.filmTutorialDone; }
+            set { EnsureLoaded(); if (data.filmTutorialDone == value) return; data.filmTutorialDone = value; Commit(); }
+        }
+
+        /// <summary>Buz kalıbı engelinin tek satırlık tanıtımı görüldü mü?</summary>
+        public static bool IceTutorialDone
+        {
+            get { EnsureLoaded(); return data.iceTutorialDone; }
+            set { EnsureLoaded(); if (data.iceTutorialDone == value) return; data.iceTutorialDone = value; Commit(); }
+        }
+
+        /// <summary>Taşan tencere engelinin tek satırlık tanıtımı görüldü mü?</summary>
+        public static bool PotTutorialDone
+        {
+            get { EnsureLoaded(); return data.potTutorialDone; }
+            set { EnsureLoaded(); if (data.potTutorialDone == value) return; data.potTutorialDone = value; Commit(); }
+        }
+
         // ---------- Ayarlar ----------
 
         public static bool MusicOn

@@ -34,6 +34,14 @@ namespace DunyaMutfagi.Gameplay
         [Tooltip("Küflü ilk seviyede bir kez gösterilir.")]
         [SerializeField] string moldText = "Küf yayılıyor!\nYanındaki taşı patlat.";
         [SerializeField] float moldStepDuration = 3f;
+        [Tooltip("Lekeli ilk seviyede bir kez gösterilir.")]
+        [SerializeField] string dirtText = "Tezgâh kirli!\nÜstünde taş patlat.";
+        [Tooltip("Streç filmli ilk seviyede bir kez gösterilir.")]
+        [SerializeField] string filmText = "Streçli taş kaymaz.\nEşleştir, filmi yırt!";
+        [Tooltip("Buzlu ilk seviyede bir kez gösterilir.")]
+        [SerializeField] string iceText = "Buzun yanında eşleştir,\nbuzu kır!";
+        [Tooltip("Tencereli ilk seviyede bir kez gösterilir.")]
+        [SerializeField] string potText = "Tencere taşmadan\nyanında eşleştir!";
 
         bool moveDone;
         bool aborted;
@@ -63,7 +71,27 @@ namespace DunyaMutfagi.Gameplay
             if (session.Level == null) yield break;
             if (session.Level.HasMold && !PlayerProgress.MoldTutorialDone)
             {
-                yield return MoldIntro();
+                yield return ObstacleIntro(p => Board.Board.IsMoldy(p), moldText, () => PlayerProgress.MoldTutorialDone = true);
+                yield break;
+            }
+            if (session.Level.HasDirt && !PlayerProgress.DirtTutorialDone)
+            {
+                yield return ObstacleIntro(p => Board.Board.IsDirty(p), dirtText, () => PlayerProgress.DirtTutorialDone = true);
+                yield break;
+            }
+            if (session.Level.HasFilm && !PlayerProgress.FilmTutorialDone)
+            {
+                yield return ObstacleIntro(p => Board.Board.IsFilmed(p), filmText, () => PlayerProgress.FilmTutorialDone = true);
+                yield break;
+            }
+            if (session.Level.HasIce && !PlayerProgress.IceTutorialDone)
+            {
+                yield return ObstacleIntro(p => Board.Board.IsIce(p), iceText, () => PlayerProgress.IceTutorialDone = true);
+                yield break;
+            }
+            if (session.Level.HasPot && !PlayerProgress.PotTutorialDone)
+            {
+                yield return ObstacleIntro(p => Board.Board.IsPot(p), potText, () => PlayerProgress.PotTutorialDone = true);
                 yield break;
             }
             if (PlayerProgress.TutorialDone || session.Level.id != levelId) yield break;
@@ -115,24 +143,27 @@ namespace DunyaMutfagi.Gameplay
             Finish(markDone: !aborted);
         }
 
-        /// <summary>Küf tanıtımı: el bir küflü taşı gösterir, balonda tek satır. Dokununca ya da hamle yapınca kapanır.</summary>
-        IEnumerator MoldIntro()
+        /// <summary>
+        /// Engel tanıtımı (küf, kirli tezgâh): el engelli bir hücreyi gösterir, balonda tek satır.
+        /// Dokununca ya da hamle yapınca kapanır; yarıda kesilmediyse markDone çağrılır.
+        /// </summary>
+        IEnumerator ObstacleIntro(System.Func<Vector2Int, bool> isObstacle, string text, System.Action markDone)
         {
             while (Board.Board == null) yield return null;
             yield return new WaitForSeconds(0.5f);
             while (Board.IsBusy) yield return null;
 
-            Vector2Int? moldy = null;
+            Vector2Int? cell = null;
             foreach (var p in Board.Board.AllCells())
-                if (Board.Board.IsMoldy(p)) { moldy = p; break; }
-            if (!moldy.HasValue) yield break;
+                if (isObstacle(p)) { cell = p; break; }
+            if (!cell.HasValue) yield break;
 
             IsRunning = true;
             hints.HintsEnabled = false;
             root.SetActive(true);
-            bubbleText.text = moldText;
+            bubbleText.text = text;
             moveDone = false;
-            Vector2 target = ToCanvas(Board.GridToWorld(moldy.Value));
+            Vector2 target = ToCanvas(Board.GridToWorld(cell.Value));
             float start = Time.unscaledTime;
             while (!moveDone && !aborted && Time.unscaledTime < start + moldStepDuration)
             {
@@ -145,7 +176,7 @@ namespace DunyaMutfagi.Gameplay
             root.SetActive(false);
             hints.HintsEnabled = true;
             IsRunning = false;
-            if (!aborted) PlayerProgress.MoldTutorialDone = true;
+            if (!aborted) markDone();
         }
 
         void Abort() => aborted = true;

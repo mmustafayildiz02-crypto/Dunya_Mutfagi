@@ -22,6 +22,10 @@ namespace DunyaMutfagi.UI
         [SerializeField] string buyLabel = "+{0} HAMLE  ({1} altın)";
         [SerializeField] string notEnoughLabel = "YETERSİZ ALTIN";
         [SerializeField] string coinsLabel = "Altının: {0}";
+        [Tooltip("Kirli tezgâh hedefinin adı.")]
+        [SerializeField] string dirtLabel = "Leke";
+        [SerializeField] string iceLabel = "Buz";
+        [SerializeField] string potLabel = "Tencere";
 
         void Awake()
         {
@@ -42,6 +46,12 @@ namespace DunyaMutfagi.UI
             var remaining = new System.Text.StringBuilder();
             foreach (var g in session.Goals)
                 if (!g.IsComplete) remaining.Append($"{g.Ingredient.displayName} ×{g.Remaining}  ");
+            if (session.DirtGoal != null && !session.DirtGoal.IsComplete)
+                remaining.Append($"{dirtLabel} ×{session.DirtGoal.Remaining}  ");
+            if (session.IceGoal != null && !session.IceGoal.IsComplete)
+                remaining.Append($"{iceLabel} ×{session.IceGoal.Remaining}  ");
+            if (session.PotGoal != null && !session.PotGoal.IsComplete)
+                remaining.Append($"{potLabel} ×{session.PotGoal.Remaining}  ");
             subtitleText.text = string.Format(subtitle, remaining.ToString().Trim());
 
             bool canBuy = session.CanBuyExtraMoves;

@@ -22,6 +22,18 @@ namespace DunyaMutfagi.Save
         /// <summary>Küf engelinin tanıtımı görüldü mü? (Eski kayıtlarda alan yoksa false okunur.)</summary>
         public bool moldTutorialDone;
 
+        /// <summary>Kirli tezgâh engelinin tanıtımı görüldü mü? (Eski kayıtlarda alan yoksa false okunur.)</summary>
+        public bool dirtTutorialDone;
+
+        /// <summary>Streç film engelinin tanıtımı görüldü mü? (Eski kayıtlarda alan yoksa false okunur.)</summary>
+        public bool filmTutorialDone;
+
+        /// <summary>Buz kalıbı engelinin tanıtımı görüldü mü? (Eski kayıtlarda alan yoksa false okunur.)</summary>
+        public bool iceTutorialDone;
+
+        /// <summary>Taşan tencere engelinin tanıtımı görüldü mü? (Eski kayıtlarda alan yoksa false okunur.)</summary>
+        public bool potTutorialDone;
+
         [Header("Ayarlar")]
         public bool musicOn = true;
         public bool sfxOn = true;

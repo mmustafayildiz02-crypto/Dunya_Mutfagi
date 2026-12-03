@@ -28,7 +28,31 @@ namespace DunyaMutfagi.UI
         {
             this.goal = goal;
             lastRemaining = -1; // ilk Refresh zıplatmasın
-            if (goal.Ingredient.icon != null)
+            if (goal.Ingredient == null && goal.Obstacle == Gameplay.ObstacleGoal.Pot)
+            {
+                // Taşan tencere hedefi: köpüklü tencere ikonu
+                icon.sprite = Core.PotIcon.Sprite;
+                icon.type = Image.Type.Simple;
+                icon.preserveAspect = true;
+                icon.color = Color.white;
+            }
+            else if (goal.Ingredient == null && goal.Obstacle == Gameplay.ObstacleGoal.Ice)
+            {
+                // Buz kalıbı hedefi: buz küpü ikonu
+                icon.sprite = Core.IceIcon.Sprite;
+                icon.type = Image.Type.Simple;
+                icon.preserveAspect = true;
+                icon.color = Color.white;
+            }
+            else if (goal.Ingredient == null)
+            {
+                // Kirli tezgâh hedefi: leke ikonu
+                icon.sprite = Core.DirtStain.IconSprite;
+                icon.type = Image.Type.Simple;
+                icon.preserveAspect = true;
+                icon.color = Core.DirtStain.Tint;
+            }
+            else if (goal.Ingredient.icon != null)
             {
                 icon.sprite = goal.Ingredient.icon;
                 icon.type = Image.Type.Simple; // şablondaki yuvarlak kare 9-slice; ikon olduğu gibi çizilsin

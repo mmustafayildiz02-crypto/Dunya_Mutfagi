@@ -17,6 +17,15 @@ namespace DunyaMutfagi.Gameplay
         Lost,
     }
 
+    /// <summary>Malzeme dışı hedefin engeli (Ingredient boş olan hedefler).</summary>
+    public enum ObstacleGoal
+    {
+        None,
+        Dirt,
+        Ice,
+        Pot,
+    }
+
     /// <summary>
     /// Bir seviyenin oyun içi durumu: kalan hamle, hedef ilerlemesi, kazanma/kaybetme,
     /// +5 hamle teklifi, kazanma bonusu ve ödül (GDD 6). Karar, taşlar tamamen durulunca verilir.
@@ -26,6 +35,8 @@ namespace DunyaMutfagi.Gameplay
         public class GoalProgress
         {
             public IngredientData Ingredient;
+            /// <summary>Engel hedefinde (Ingredient boş) hangi engel: leke, buz ya da tencere.</summary>
+            public ObstacleGoal Obstacle;
             public int Target;
             public int Collected;
             public int Remaining => Mathf.Max(0, Target - Collected);
@@ -48,6 +59,9 @@ namespace DunyaMutfagi.Gameplay
         /// <summary>Sonuç paneli gösterilmeye hazır (kazanınca bonus ve ödülden sonra).</summary>
         public event Action<LevelState> ResultReady;
 
+        /// <summary>Bir engel oyuncuya hamle kaybettirdiğinde (kaybedilen hamle). Ör. tencere taşması; UI "−3" gösterir.</summary>
+        public event Action<int> MovesPenalized;
+
         public BoardController Board => board;
         public LevelData Level => board != null ? board.Level : null;
         public LevelState State { get; private set; }
@@ -55,8 +69,17 @@ namespace DunyaMutfagi.Gameplay
         /// <summary>Bu denemede yapılan hamle sayısı (seviyeden çıkınca can kaybı için).</summary>
         public int MovesMade { get; private set; }
         public int LastReward { get; private set; }
+        /// <summary>Malzeme hedefleri (her birinin Ingredient'ı dolu).</summary>
         public IReadOnlyList<GoalProgress> Goals => goals;
-        public bool AllGoalsComplete => goals.TrueForAll(g => g.IsComplete);
+        /// <summary>Kirli tezgâh hedefi: temizlenecek leke sayısı (Ingredient boş). Seviyede leke yoksa null.</summary>
+        public GoalProgress DirtGoal { get; private set; }
+        /// <summary>Buz kalıbı hedefi: kırılacak buz bloğu sayısı (Ingredient boş). Seviyede buz yoksa null.</summary>
+        public GoalProgress IceGoal { get; private set; }
+        /// <summary>Taşan tencere hedefi: ocaktan alınacak tencere sayısı (Ingredient boş). Seviyede tencere yoksa null.</summary>
+        public GoalProgress PotGoal { get; private set; }
+        public bool AllGoalsComplete => goals.TrueForAll(g => g.IsComplete)
+            && (DirtGoal == null || DirtGoal.IsComplete) && (IceGoal == null || IceGoal.IsComplete)
+            && (PotGoal == null || PotGoal.IsComplete);
 
         readonly List<GoalProgress> goals = new List<GoalProgress>();
 
@@ -68,6 +91,10 @@ namespace DunyaMutfagi.Gameplay
             board.MoveUsed += OnMoveUsed;
             board.IngredientsCollected += OnIngredientsCollected;
             board.BoardSettled += OnBoardSettled;
+            board.DirtCleaned += OnDirtCleaned;
+            board.IceCracked += OnIceCracked;
+            board.PotRemoved += OnPotRemoved;
+            board.PotOverflowed += OnPotOverflowed;
         }
 
         void OnDisable()
@@ -76,11 +103,18 @@ namespace DunyaMutfagi.Gameplay
             board.MoveUsed -= OnMoveUsed;
             board.IngredientsCollected -= OnIngredientsCollected;
             board.BoardSettled -= OnBoardSettled;
+            board.DirtCleaned -= OnDirtCleaned;
+            board.IceCracked -= OnIceCracked;
+            board.PotRemoved -= OnPotRemoved;
+            board.PotOverflowed -= OnPotOverflowed;
         }
 
         void ResetState()
         {
             goals.Clear();
+            DirtGoal = null;
+            IceGoal = null;
+            PotGoal = null;
             State = LevelState.Playing;
             LastReward = 0;
             MovesMade = 0;
@@ -90,6 +124,15 @@ namespace DunyaMutfagi.Gameplay
             MovesLeft = level.moves;
             foreach (var g in level.goals)
                 goals.Add(new GoalProgress { Ingredient = g.ingredient, Target = g.amount });
+
+            int dirt = CellPatterns.Cells(level.dirtPattern, level.width, level.height).Count;
+            if (dirt > 0) DirtGoal = new GoalProgress { Target = dirt, Obstacle = ObstacleGoal.Dirt };
+
+            int ice = CellPatterns.Cells(level.icePattern, level.width, level.height).Count;
+            if (ice > 0) IceGoal = new GoalProgress { Target = ice, Obstacle = ObstacleGoal.Ice };
+
+            int pots = CellPatterns.Cells(level.potPattern, level.width, level.height).Count;
+            if (pots > 0) PotGoal = new GoalProgress { Target = pots, Obstacle = ObstacleGoal.Pot };
         }
 
         /// <summary>Seviyeyi tekrar oynamak için can gerekir.</summary>
@@ -175,6 +218,38 @@ namespace DunyaMutfagi.Gameplay
                 changed = true;
             }
             if (changed) Changed?.Invoke();
+        }
+
+        void OnDirtCleaned(Vector2Int cell)
+        {
+            if (State != LevelState.Playing || DirtGoal == null || DirtGoal.IsComplete) return;
+            DirtGoal.Collected++;
+            Changed?.Invoke();
+        }
+
+        void OnIceCracked(Vector2Int cell, int layersLeft)
+        {
+            if (layersLeft > 0 || State != LevelState.Playing || IceGoal == null || IceGoal.IsComplete) return;
+            IceGoal.Collected++;
+            Changed?.Invoke();
+        }
+
+        void OnPotRemoved(Vector2Int cell)
+        {
+            if (State != LevelState.Playing || PotGoal == null || PotGoal.IsComplete) return;
+            PotGoal.Collected++;
+            Changed?.Invoke();
+        }
+
+        /// <summary>Tencere taştı: oyuncu hamle kaybeder. Hamle biterse karar tahta durulunca verilir.</summary>
+        void OnPotOverflowed(Vector2Int cell)
+        {
+            if (State != LevelState.Playing) return;
+            int lost = Mathf.Min(MovesLeft, PotRules.OverflowPenalty);
+            MovesLeft -= lost;
+            if (lost > 0) MovesPenalized?.Invoke(lost);
+            if (MovesLeft == 0) board.InputEnabled = false;
+            Changed?.Invoke();
         }
 
         void OnBoardSettled()

@@ -52,5 +52,33 @@ namespace DunyaMutfagi.Data
         [Min(1)] public int moldMax = 16;
 
         public bool HasMold => moldStart > 0;
+
+        [Header("Kirli tezgâh (engel)")]
+        [Tooltip("Seviye başında lekeli zemin hücrelerinin deseni. Lekelerin hepsi temizlenmeden seviye kazanılmaz.")]
+        public Core.CellPattern dirtPattern = Core.CellPattern.None;
+
+        public bool HasDirt => dirtPattern != Core.CellPattern.None;
+
+        [Header("Streç film (engel)")]
+        [Tooltip("Seviye başında streç filmli taşların deseni. Filmli taş kaydırılamaz; eşleşince filmi yırtılır.")]
+        public Core.CellPattern filmPattern = Core.CellPattern.None;
+
+        public bool HasFilm => filmPattern != Core.CellPattern.None;
+
+        [Header("Buz kalıbı (engel)")]
+        [Tooltip("Seviye başında buz bloklarının deseni. Buz, yanında eşleşme olunca çatlar; hepsi kırılmadan seviye kazanılmaz.")]
+        public Core.CellPattern icePattern = Core.CellPattern.None;
+        [Tooltip("Her buz bloğunun kat sayısı (1–2).")]
+        [Range(1, 2)] public int iceLayers = 1;
+
+        public bool HasIce => icePattern != Core.CellPattern.None;
+
+        [Header("Taşan tencere (engel)")]
+        [Tooltip("Seviye başında tencerelerin deseni (Pair = 2, Quad = 4 tencere). Yanında eşleşme olunca tencere ocaktan alınır; hepsi alınmadan seviye kazanılmaz.")]
+        public Core.CellPattern potPattern = Core.CellPattern.None;
+        [Tooltip("Tencerenin taşmasına kalan hamle. Taşarsa oyuncu 3 hamle kaybeder, sayaç başa döner.")]
+        [Range(3, 9)] public int potTimer = 6;
+
+        public bool HasPot => potPattern != Core.CellPattern.None;
     }
 }

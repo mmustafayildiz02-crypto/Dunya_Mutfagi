@@ -35,6 +35,12 @@ MonoBehaviour:
     amount: 75
   - ingredient: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
     amount: 70
-  moldStart: 5
+  moldStart: 0
   moldSpreadEvery: 2
   moldMax: 14
+  dirtPattern: 0
+  filmPattern: 0
+  icePattern: 0
+  iceLayers: 1
+  potPattern: 0
+  potTimer: 6

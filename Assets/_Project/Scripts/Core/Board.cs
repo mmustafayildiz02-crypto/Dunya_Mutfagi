@@ -16,9 +16,19 @@ namespace DunyaMutfagi.Core
         /// <summary>Eşleşme taramasında küflü hücrenin tipi: hiçbir şeyle eşleşmez.</summary>
         public const int Blocked = -3;
 
+        /// <summary>Buz bloğu: hücrede taş yerine buz durur. Eşleşmez, kaydırılamaz, düşer (bkz. IceRules).</summary>
+        public const int Ice = -4;
+
+        /// <summary>Taşan tencere: hücrede taş yerine tencere durur. Eşleşmez, kaydırılamaz, düşer (bkz. PotRules).</summary>
+        public const int Pot = -5;
+
         readonly int[,] cells;
         readonly SpecialKind[,] specials;
         readonly bool[,] mold;
+        readonly bool[,] film;
+        readonly bool[,] dirt;
+        readonly int[,] ice;
+        readonly int[,] pot;
 
         public int Width { get; }
         public int Height { get; }
@@ -30,6 +40,10 @@ namespace DunyaMutfagi.Core
             cells = new int[width, height];
             specials = new SpecialKind[width, height];
             mold = new bool[width, height];
+            film = new bool[width, height];
+            dirt = new bool[width, height];
+            ice = new int[width, height];
+            pot = new int[width, height];
             Clear();
         }
 
@@ -45,6 +59,111 @@ namespace DunyaMutfagi.Core
             {
                 int n = 0;
                 foreach (var m in mold) if (m) n++;
+                return n;
+            }
+        }
+
+        // ---------- Streç film (bkz. FilmRules) ----------
+
+        /// <summary>Hücredeki taş streç filmli mi? Filmli taş kaydırılamaz ama eşleşir; taşla birlikte düşer.</summary>
+        public bool IsFilmed(Vector2Int p) => film[p.x, p.y];
+        public void SetFilm(Vector2Int p, bool value) => film[p.x, p.y] = value;
+
+        public int FilmCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var f in film) if (f) n++;
+                return n;
+            }
+        }
+
+        // ---------- Buz bloğu (bkz. IceRules) ----------
+
+        /// <summary>Hücrede buz bloğu mu var?</summary>
+        public bool IsIce(Vector2Int p) => cells[p.x, p.y] == Ice;
+
+        /// <summary>Buz bloğunun kalan katı (buz yoksa 0).</summary>
+        public int IceLayers(Vector2Int p) => cells[p.x, p.y] == Ice ? ice[p.x, p.y] : 0;
+
+        /// <summary>Hücreye verilen katta buz koyar; 0 kat hücreyi boşaltır.</summary>
+        public void SetIce(Vector2Int p, int layers)
+        {
+            specials[p.x, p.y] = SpecialKind.None;
+            mold[p.x, p.y] = false;
+            film[p.x, p.y] = false;
+            if (layers > 0)
+            {
+                cells[p.x, p.y] = Ice;
+                ice[p.x, p.y] = layers;
+            }
+            else
+            {
+                cells[p.x, p.y] = Empty;
+                ice[p.x, p.y] = 0;
+            }
+        }
+
+        public int IceCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var c in cells) if (c == Ice) n++;
+                return n;
+            }
+        }
+
+        // ---------- Taşan tencere (bkz. PotRules) ----------
+
+        /// <summary>Hücrede tencere mi var?</summary>
+        public bool IsPot(Vector2Int p) => cells[p.x, p.y] == Pot;
+
+        /// <summary>Tencerenin taşmasına kalan hamle (tencere yoksa 0).</summary>
+        public int PotTimer(Vector2Int p) => cells[p.x, p.y] == Pot ? pot[p.x, p.y] : 0;
+
+        /// <summary>Hücreye verilen sayaçla tencere koyar; timer 0 ise hücreyi boşaltır.</summary>
+        public void SetPot(Vector2Int p, int timer)
+        {
+            specials[p.x, p.y] = SpecialKind.None;
+            mold[p.x, p.y] = false;
+            film[p.x, p.y] = false;
+            ice[p.x, p.y] = 0;
+            if (timer > 0)
+            {
+                cells[p.x, p.y] = Pot;
+                pot[p.x, p.y] = timer;
+            }
+            else
+            {
+                cells[p.x, p.y] = Empty;
+                pot[p.x, p.y] = 0;
+            }
+        }
+
+        public int PotCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var c in cells) if (c == Pot) n++;
+                return n;
+            }
+        }
+
+        // ---------- Kirli tezgâh (bkz. DirtRules) ----------
+
+        /// <summary>Hücrenin zemininde leke var mı? Leke zemindedir: taş düşer, takas ya da karıştırma olur, leke yerinde kalır.</summary>
+        public bool IsDirty(Vector2Int p) => dirt[p.x, p.y];
+        public void SetDirty(Vector2Int p, bool value) => dirt[p.x, p.y] = value;
+
+        public int DirtCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var d in dirt) if (d) n++;
                 return n;
             }
         }
@@ -67,12 +186,15 @@ namespace DunyaMutfagi.Core
         public SpecialKind GetSpecial(Vector2Int p) => specials[p.x, p.y];
         public void SetSpecial(Vector2Int p, SpecialKind kind) => specials[p.x, p.y] = kind;
 
-        /// <summary>Hücreyi boşaltır (tip, güçlendirici ve küf).</summary>
+        /// <summary>Hücreyi boşaltır (tip, güçlendirici, küf, film ve buz).</summary>
         public void ClearCell(Vector2Int p)
         {
             cells[p.x, p.y] = Empty;
             specials[p.x, p.y] = SpecialKind.None;
             mold[p.x, p.y] = false;
+            film[p.x, p.y] = false;
+            ice[p.x, p.y] = 0;
+            pot[p.x, p.y] = 0;
         }
 
         public bool IsInside(Vector2Int p) => p.x >= 0 && p.y >= 0 && p.x < Width && p.y < Height;
@@ -92,6 +214,10 @@ namespace DunyaMutfagi.Core
                     cells[x, y] = Empty;
                     specials[x, y] = SpecialKind.None;
                     mold[x, y] = false;
+                    film[x, y] = false;
+                    dirt[x, y] = false;
+                    ice[x, y] = 0;
+                    pot[x, y] = 0;
                 }
         }
 
@@ -100,11 +226,15 @@ namespace DunyaMutfagi.Core
             (cells[a.x, a.y], cells[b.x, b.y]) = (cells[b.x, b.y], cells[a.x, a.y]);
             (specials[a.x, a.y], specials[b.x, b.y]) = (specials[b.x, b.y], specials[a.x, a.y]);
             (mold[a.x, a.y], mold[b.x, b.y]) = (mold[b.x, b.y], mold[a.x, a.y]);
+            (film[a.x, a.y], film[b.x, b.y]) = (film[b.x, b.y], film[a.x, a.y]);
+            (ice[a.x, a.y], ice[b.x, b.y]) = (ice[b.x, b.y], ice[a.x, a.y]);
+            (pot[a.x, a.y], pot[b.x, b.y]) = (pot[b.x, b.y], pot[a.x, a.y]);
         }
 
         /// <summary>
         /// Tahtayı, hazır hiçbir 3'lü eşleşme olmayacak şekilde rastgele doldurur (güçlendiriciler silinir).
-        /// Küf yerinde kalır (karıştırmada küflü hücreler korunur); küflü taşların tipi de yeniden seçilir.
+        /// Küf ve film yerinde kalır (karıştırmada korunur); küflü/filmli taşların tipi de yeniden seçilir.
+        /// Buz blokları ve tencereler olduğu gibi kalır.
         /// </summary>
         public void FillWithoutMatches(int typeCount, System.Random rng)
         {
@@ -113,6 +243,7 @@ namespace DunyaMutfagi.Core
             {
                 for (int x = 0; x < Width; x++)
                 {
+                    if (cells[x, y] == Ice || cells[x, y] == Pot) continue;
                     specials[x, y] = SpecialKind.None;
                     candidates.Clear();
                     for (int t = 0; t < typeCount; t++)
@@ -146,9 +277,15 @@ namespace DunyaMutfagi.Core
                         cells[x, write] = cells[x, y];
                         specials[x, write] = specials[x, y];
                         mold[x, write] = mold[x, y];
+                        film[x, write] = film[x, y];
+                        ice[x, write] = ice[x, y];
+                        pot[x, write] = pot[x, y];
                         cells[x, y] = Empty;
                         specials[x, y] = SpecialKind.None;
                         mold[x, y] = false;
+                        film[x, y] = false;
+                        ice[x, y] = 0;
+                        pot[x, y] = 0;
                         moves.Add((new Vector2Int(x, y), new Vector2Int(x, write)));
                     }
                     write++;
@@ -181,7 +318,7 @@ namespace DunyaMutfagi.Core
         public bool IsValidSwap(Vector2Int a, Vector2Int b)
         {
             if (!IsInside(a) || !IsInside(b)) return false;
-            if (IsMoldy(a) || IsMoldy(b)) return false;
+            if (IsMoldy(a) || IsMoldy(b) || IsFilmed(a) || IsFilmed(b) || IsIce(a) || IsIce(b) || IsPot(a) || IsPot(b)) return false;
             var sa = GetSpecial(a);
             var sb = GetSpecial(b);
             if (sa == SpecialKind.Hat || sb == SpecialKind.Hat) return true;
