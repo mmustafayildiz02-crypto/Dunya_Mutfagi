@@ -16,7 +16,7 @@ MonoBehaviour:
   country: Meksika
   dishName: Nachos
   dish: {fileID: 11400000, guid: cee0d1bf9453cdf4b8dee13025afbf64, type: 2}
-  history: "K\u0131zarm\u0131\u015F tortilla cipslerinin \xFCzerine eritilmi\u015F peynir d\xF6k\xFCl\xFCp jalape\xF1o, salsa ve ek\u015Fi krema eklenen, payla\u015Fmal\u0131k bir at\u0131\u015Ft\u0131rmal\u0131kt\u0131r; 1940'larda Meksika'n\u0131n Piedras Negras kentinde ortaya \xE7\u0131kt\u0131\u011F\u0131 anlat\u0131l\u0131r. M\u0131s\u0131r tortillalar\u0131 \xFC\xE7gen kesilip k\u0131zart\u0131l\u0131r. Cipsler taba\u011Fa yay\u0131l\u0131r, \xFCzerine peynir serpilip eriyene dek f\u0131r\u0131nlan\u0131r; jalape\xF1o, salsa ve ek\u015Fi kremayla servis edilir."
+  history: "Tortilla cipsleri, eritilmi\u015F peynir ve jalape\xF1o. Payla\u015Fmal\u0131k bir at\u0131\u015Ft\u0131rmal\u0131k."
   keyIngredients:
   - Tortilla cipsi
   - Peynir
@@ -32,8 +32,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
   goals:
   - ingredient: {fileID: 11400000, guid: 9ee6279fc26b8404bba6e94a57310f3c, type: 2}
-    amount: 65
-  - ingredient: {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
     amount: 60
+  - ingredient: {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
+    amount: 55
   - ingredient: {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
     amount: 60
+  moldStart: 4
+  moldSpreadEvery: 2
+  moldMax: 14

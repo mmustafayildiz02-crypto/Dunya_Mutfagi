@@ -17,6 +17,9 @@ namespace DunyaMutfagi.Menu
     {
         [SerializeField] GlobeController globe;
         [SerializeField] MenuListItemUI listItemTemplate;
+        [Tooltip("Ülke bitince sıradaki ülkeye uçuş (boş bırakılırsa uçmadan doğrudan açılır).")]
+        [SerializeField] PlaneFlight planeFlight;
+        [SerializeField] string nextStopHint = "Sıradaki durak: {0}!";
 
         [Header("Ana ekran")]
         [SerializeField] GameObject homePanel;
@@ -59,6 +62,7 @@ namespace DunyaMutfagi.Menu
         readonly List<GameObject> spawnedItems = new List<GameObject>();
         int continentIndex = -1, countryIndex = -1;
         LevelData selectedLevel;
+        bool journeyRunning;
 
         WorldData World => globe.World;
 
@@ -110,10 +114,44 @@ namespace DunyaMutfagi.Menu
             dishPanel.SetActive(false);
             infoPanel.SetActive(false);
             OnFocusedChanged(globe.Focused);
+            if (GameFlow.ConsumeContinueRequest()) StartCoroutine(ContinueJourney());
+        }
+
+        /// <summary>
+        /// Sonuç panelindeki "Devam" ile gelindi: son ülkede bitmemiş tarif varsa listesi açılır;
+        /// ülke bittiyse sıradaki ülkeye uçulur ve onun listesi açılır (bkz. JourneyPlanner).
+        /// </summary>
+        IEnumerator ContinueJourney()
+        {
+            var plan = JourneyPlanner.Decide(World, GameFlow.SelectedLevel, PlayerProgress.IsCompleted);
+            if (plan.kind == JourneyPlanner.Kind.Home) yield break;
+
+            if (plan.kind == JourneyPlanner.Kind.FlyToCountry && planeFlight != null)
+            {
+                journeyRunning = true;
+                globe.Scripted = true;
+                hintText.text = string.Format(nextStopHint, plan.to.Get(World).name);
+                exploreButton.interactable = false;
+                yield return planeFlight.Fly(plan.from.Get(World), plan.to.Get(World));
+                yield return new WaitForSeconds(0.25f);
+                globe.Scripted = false;
+                journeyRunning = false;
+            }
+
+            OpenCountryOnGlobe(plan.to);
+        }
+
+        void OpenCountryOnGlobe(CountryRef where)
+        {
+            continentIndex = where.continent;
+            globe.FocusOnDirection(WorldData.LatLonToDirection(where.Get(World).latLon));
+            globe.SetPulledBack(true);
+            OpenCountry(where.country);
         }
 
         void OnFocusedChanged(ContinentView focused)
         {
+            if (journeyRunning) return;
             hintText.text = focused != null ? $"{World.continents[focused.ContinentIndex].name} — Keşfet!" : defaultHint;
             exploreButton.interactable = focused != null;
         }
@@ -125,6 +163,7 @@ namespace DunyaMutfagi.Menu
 
         void OnContinentTapped(ContinentView continent)
         {
+            if (journeyRunning) return;
             globe.FocusOn(continent);
             OpenContinent(continent.ContinentIndex);
         }
@@ -133,6 +172,8 @@ namespace DunyaMutfagi.Menu
         {
             ShowOnly(homePanel);
             globe.SetPulledBack(false);
+            if (planeFlight != null) planeFlight.HideRoute();
+            OnFocusedChanged(globe.Focused);
         }
 
         void OpenContinent(int index)

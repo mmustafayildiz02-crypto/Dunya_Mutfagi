@@ -16,7 +16,7 @@ MonoBehaviour:
   country: Hindistan
   dishName: Tikka Masala
   dish: {fileID: 11400000, guid: 2fca9631814a4e04a998edf0e4dda247, type: 2}
-  history: "Yo\u011Furt ve baharatla marine edilip tand\u0131r f\u0131r\u0131n\u0131nda pi\u015Firilen tavuk par\xE7alar\u0131n\u0131n (tikka) kremal\u0131, domatesli bir sosla bulu\u015Ftu\u011Fu yemektir. K\xF6keni tart\u0131\u015Fmal\u0131d\u0131r; Hindistan'\u0131n tand\u0131r mutfa\u011F\u0131ndan do\u011Fdu\u011Fu, en \xE7ok da Britanya'daki Hint restoranlar\u0131nda \xFCnlendi\u011Fi kabul edilir. Sos domates, krema, zencefil, sar\u0131msak ve garam masalayla koyula\u015Ft\u0131r\u0131l\u0131r; naan ekme\u011Fi ya da pilavla servis edilir."
+  history: "Yo\u011Furtlu, baharatl\u0131 tavuk kremal\u0131 domates sosunda pi\u015Fer. Naan ya da pilavla yenir."
   keyIngredients:
   - Tavuk
   - "Yo\u011Furt ve krema"
@@ -37,3 +37,6 @@ MonoBehaviour:
     amount: 45
   - ingredient: {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
     amount: 30
+  moldStart: 0
+  moldSpreadEvery: 2
+  moldMax: 16

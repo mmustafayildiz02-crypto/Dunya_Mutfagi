@@ -34,6 +34,8 @@ namespace DunyaMutfagi.EditorTools
         Board board;
         System.Random rng;
         int[] collected;
+        bool moldCleanedThisMove;
+        int movesWithoutMoldCleaning;
 
         /// <param name="movesOverride">Verilirse seviyedeki hamle sayısı yerine bu kullanılır (deneme için).</param>
         public BalanceSimulator(LevelData level, int? movesOverride = null)
@@ -66,22 +68,23 @@ namespace DunyaMutfagi.EditorTools
         {
             rng = new System.Random(seed);
             collected = new int[level.goals.Count];
-            Build();
+            Build(fresh: true);
 
             for (int m = 0; m < moves; m++)
             {
                 bool found = expert
                     ? HintFinder.TryFindBestMove(board, t => t >= 0 && goalOfType[t] >= 0, out var a, out var b)
                     : TryRandomMove(out a, out b);
-                if (!found || !board.IsValidSwap(a, b)) { Build(); m--; continue; } // oyunda da karıştırılır
+                if (!found || !board.IsValidSwap(a, b)) { Build(fresh: false); m--; continue; } // oyunda da karıştırılır
 
                 // BoardController.SwapRoutine: a'daki taş b'ye kayar
+                moldCleanedThisMove = false;
                 board.Swap(a, b);
                 var sa = board.GetSpecial(a);
                 var sb = board.GetSpecial(b);
                 if (sa == SpecialKind.Hat || sb == SpecialKind.Hat || (sa != SpecialKind.None && sb != SpecialKind.None))
                     ActivateSwapSpecials(moved: b, other: a);
-                ResolveCascade(moved: b, other: a);
+                ResolveCascade(moved: b, other: a, afterPlayerMove: true);
 
                 if (GoalsDone()) return moves - m - 1;
             }
@@ -95,10 +98,21 @@ namespace DunyaMutfagi.EditorTools
             return true;
         }
 
-        void Build()
+        /// <param name="fresh">true: yeni tahta, küf ekilir. false: karıştırma, küf yerinde kalır.</param>
+        void Build(bool fresh)
         {
-            board = new Board(level.width, level.height);
-            do { board.FillWithoutMatches(typeCount, rng); } while (!board.HasPossibleMove());
+            if (fresh || board == null)
+            {
+                board = new Board(level.width, level.height);
+                movesWithoutMoldCleaning = 0;
+                if (level.HasMold)
+                {
+                    // Küf için önce taş tipleri gerekir; küfsüz seviyelerde rastgele sayı dizisi eskisiyle aynı kalır
+                    board.FillWithoutMatches(typeCount, rng);
+                    MoldRules.Seed(board, level.moldStart, rng);
+                }
+            }
+            MoldRules.FillPlayable(board, typeCount, rng);
         }
 
         bool TryRandomMove(out Vector2Int a, out Vector2Int b)
@@ -145,7 +159,7 @@ namespace DunyaMutfagi.EditorTools
                     int type = SpecialResolver.MostCommonType(board);
                     foreach (var c in board.AllCells().ToList())
                     {
-                        if (board[c] != type || board.GetSpecial(c) != SpecialKind.None) continue;
+                        if (board[c] != type || board.GetSpecial(c) != SpecialKind.None || board.IsMoldy(c)) continue;
                         var kind = partnerKind.IsKnife()
                             ? (rng.Next(2) == 0 ? SpecialKind.KnifeHorizontal : SpecialKind.KnifeVertical)
                             : partnerKind;
@@ -163,7 +177,7 @@ namespace DunyaMutfagi.EditorTools
             Clear(cells, new List<SpecialSpawn>(), activated);
         }
 
-        void ResolveCascade(Vector2Int? moved, Vector2Int? other)
+        void ResolveCascade(Vector2Int? moved, Vector2Int? other, bool afterPlayerMove = false)
         {
             var matches = MatchFinder.FindAll(board);
             while (matches.Count > 0)
@@ -173,7 +187,10 @@ namespace DunyaMutfagi.EditorTools
                 moved = other = null;
                 matches = MatchFinder.FindAll(board);
             }
-            if (!board.HasPossibleMove()) Build();
+            if (afterPlayerMove && level.HasMold)
+                MoldRules.AfterMove(board, moldCleanedThisMove, ref movesWithoutMoldCleaning,
+                    level.moldSpreadEvery, level.moldMax, rng);
+            if (!board.HasPossibleMove()) Build(fresh: false);
         }
 
         void Clear(HashSet<Vector2Int> cells, List<SpecialSpawn> spawns, HashSet<Vector2Int> activated)
@@ -186,6 +203,7 @@ namespace DunyaMutfagi.EditorTools
                     cells.UnionWith(SpecialResolver.EffectArea(board, s.Position));
             }
             SpecialResolver.Expand(board, cells, protectedCells, activated);
+            if (MoldRules.ExtractAndClean(board, cells).Count > 0) moldCleanedThisMove = true;
 
             // Oyundaki gibi say: renkli taşlar (güçlendiriciler dahil) sayılır, Şapka sayılmaz
             foreach (var c in cells)

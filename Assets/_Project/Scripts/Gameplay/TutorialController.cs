@@ -31,6 +31,9 @@ namespace DunyaMutfagi.Gameplay
         [SerializeField] string swapText = "Malzemeleri kaydırarak\n3'lü eşleştir!";
         [SerializeField] string goalText = "Hedef: {0}\ntopla!";
         [SerializeField] float goalStepDuration = 2.5f;
+        [Tooltip("Küflü ilk seviyede bir kez gösterilir.")]
+        [SerializeField] string moldText = "Küf yayılıyor!\nYanındaki taşı patlat.";
+        [SerializeField] float moldStepDuration = 3f;
 
         bool moveDone;
         bool aborted;
@@ -57,7 +60,13 @@ namespace DunyaMutfagi.Gameplay
 
         IEnumerator Start()
         {
-            if (PlayerProgress.TutorialDone || session.Level == null || session.Level.id != levelId) yield break;
+            if (session.Level == null) yield break;
+            if (session.Level.HasMold && !PlayerProgress.MoldTutorialDone)
+            {
+                yield return MoldIntro();
+                yield break;
+            }
+            if (PlayerProgress.TutorialDone || session.Level.id != levelId) yield break;
 
             // Tahta kurulup taşlar yerine otursun
             while (Board.Board == null) yield return null;
@@ -104,6 +113,39 @@ namespace DunyaMutfagi.Gameplay
                 yield return null;
             }
             Finish(markDone: !aborted);
+        }
+
+        /// <summary>Küf tanıtımı: el bir küflü taşı gösterir, balonda tek satır. Dokununca ya da hamle yapınca kapanır.</summary>
+        IEnumerator MoldIntro()
+        {
+            while (Board.Board == null) yield return null;
+            yield return new WaitForSeconds(0.5f);
+            while (Board.IsBusy) yield return null;
+
+            Vector2Int? moldy = null;
+            foreach (var p in Board.Board.AllCells())
+                if (Board.Board.IsMoldy(p)) { moldy = p; break; }
+            if (!moldy.HasValue) yield break;
+
+            IsRunning = true;
+            hints.HintsEnabled = false;
+            root.SetActive(true);
+            bubbleText.text = moldText;
+            moveDone = false;
+            Vector2 target = ToCanvas(Board.GridToWorld(moldy.Value));
+            float start = Time.unscaledTime;
+            while (!moveDone && !aborted && Time.unscaledTime < start + moldStepDuration)
+            {
+                hand.anchoredPosition = target + Vector2.down * (90f + Mathf.Sin(Time.unscaledTime * 6f) * 15f);
+                hand.localScale = Vector3.one;
+                var pointer = Pointer.current;
+                if (pointer != null && pointer.press.wasPressedThisFrame && Time.unscaledTime > start + 0.5f) break;
+                yield return null;
+            }
+            root.SetActive(false);
+            hints.HintsEnabled = true;
+            IsRunning = false;
+            if (!aborted) PlayerProgress.MoldTutorialDone = true;
         }
 
         void Abort() => aborted = true;

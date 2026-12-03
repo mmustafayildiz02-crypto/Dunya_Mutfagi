@@ -38,12 +38,12 @@ namespace DunyaMutfagi.Core
             for (int i = 1; i <= length; i++)
             {
                 bool continues = i < length
-                    && board[at(i)] >= 0
-                    && board[at(i)] == board[at(runStart)];
+                    && board.MatchType(at(i)) >= 0
+                    && board.MatchType(at(i)) == board.MatchType(at(runStart));
                 if (continues) continue;
 
                 int runLength = i - runStart;
-                int type = board[at(runStart)];
+                int type = board.MatchType(at(runStart));
                 if (runLength >= MinLength && type >= 0)
                 {
                     var match = new Match { Type = type, Axis = axis };
@@ -57,7 +57,7 @@ namespace DunyaMutfagi.Core
         /// <summary>Verilen hücre bir 3+ dizinin parçası mı? (Hızlı yerel kontrol.)</summary>
         public static bool HasMatchAt(Board board, Vector2Int p)
         {
-            int type = board[p];
+            int type = board.MatchType(p);
             if (type < 0) return false;
             return CountDir(board, p, Vector2Int.left, type) + CountDir(board, p, Vector2Int.right, type) + 1 >= MinLength
                 || CountDir(board, p, Vector2Int.down, type) + CountDir(board, p, Vector2Int.up, type) + 1 >= MinLength;
@@ -67,7 +67,7 @@ namespace DunyaMutfagi.Core
         {
             int count = 0;
             var q = p + dir;
-            while (board.IsInside(q) && board[q] == type)
+            while (board.IsInside(q) && board.MatchType(q) == type)
             {
                 count++;
                 q += dir;

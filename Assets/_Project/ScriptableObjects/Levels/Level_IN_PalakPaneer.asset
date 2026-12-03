@@ -16,7 +16,7 @@ MonoBehaviour:
   country: Hindistan
   dishName: Palak Paneer
   dish: {fileID: 11400000, guid: a91c09a528ea51143b3315bc44600cfb, type: 2}
-  history: "Kuzey Hindistan'\u0131n, \xF6zellikle Pencap b\xF6lgesinin sevilen vejetaryen yeme\u011Fidir. Ha\u015Flan\u0131p p\xFCre h\xE2line getirilen \u0131spanak; so\u011Fan, sar\u0131msak, zencefil ve baharatlarla pi\u015Firilir. \u0130\xE7ine k\xFCp k\xFCp do\u011Franm\u0131\u015F, \u0131s\u0131t\u0131nca erimeyen taze bir Hint peyniri olan paneer eklenir; \xFCzerine krema gezdirilip roti ya da naanla servis edilir."
+  history: "Baharatl\u0131 \u0131spanak p\xFCresi ve k\xFCp k\xFCp paneer peyniri. Kuzey Hindistan'\u0131n sevilen yeme\u011Fi."
   keyIngredients:
   - Ispanak
   - Paneer peyniri
@@ -37,3 +37,6 @@ MonoBehaviour:
     amount: 50
   - ingredient: {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
     amount: 45
+  moldStart: 0
+  moldSpreadEvery: 2
+  moldMax: 16

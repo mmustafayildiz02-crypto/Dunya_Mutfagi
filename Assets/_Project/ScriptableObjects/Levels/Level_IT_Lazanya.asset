@@ -16,7 +16,7 @@ MonoBehaviour:
   country: "\u0130talya"
   dishName: Lazanya
   dish: {fileID: 11400000, guid: 53c0497d055b4ed428df149c5d9e6ccf, type: 2}
-  history: "Geni\u015F makarna yapraklar\u0131n\u0131n k\u0131ymal\u0131 rag\xF9 sosu ve be\u015Famelle kat kat dizilip f\u0131r\u0131nland\u0131\u011F\u0131, Emilia-Romagna b\xF6lgesiyle \xF6zde\u015Fle\u015Fmi\u015F bir \u0130talyan yeme\u011Fidir. K\u0131ymal\u0131 sos domatesle koyula\u015Fana kadar pi\u015Firilir; tereya\u011F\u0131, un ve s\xFCtle be\u015Famel haz\u0131rlan\u0131r. F\u0131r\u0131n kab\u0131na s\u0131rayla makarna yapra\u011F\u0131, sos ve be\u015Famel dizilir; \xFCzerine parmesan serpilip k\u0131zarana dek f\u0131r\u0131nlan\u0131r."
+  history: "Makarna yapraklar\u0131, k\u0131ymal\u0131 sos ve be\u015Famel kat kat dizilir. \xDCst\xFC k\u0131zarana dek f\u0131r\u0131nlan\u0131r."
   keyIngredients:
   - "Lazanya yapra\u011F\u0131"
   - "K\u0131yma"
@@ -37,3 +37,6 @@ MonoBehaviour:
     amount: 45
   - ingredient: {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
     amount: 40
+  moldStart: 0
+  moldSpreadEvery: 2
+  moldMax: 16

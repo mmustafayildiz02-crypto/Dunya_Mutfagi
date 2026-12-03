@@ -25,6 +25,8 @@ namespace DunyaMutfagi.Audio
             Board.ComboTriggered += OnCombo;
             Board.SpecialCreated += OnSpecialCreated;
             Board.SpecialActivated += OnSpecialActivated;
+            Board.MoldCleaned += OnMoldCleaned;
+            Board.MoldSpread += OnMoldSpread;
             session.StateChanged += OnStateChanged;
             session.ResultReady += OnResultReady;
             if (plate != null) plate.IngredientArrived += OnArrived;
@@ -38,6 +40,8 @@ namespace DunyaMutfagi.Audio
             Board.ComboTriggered -= OnCombo;
             Board.SpecialCreated -= OnSpecialCreated;
             Board.SpecialActivated -= OnSpecialActivated;
+            Board.MoldCleaned -= OnMoldCleaned;
+            Board.MoldSpread -= OnMoldSpread;
             session.StateChanged -= OnStateChanged;
             session.ResultReady -= OnResultReady;
             if (plate != null) plate.IngredientArrived -= OnArrived;
@@ -48,6 +52,8 @@ namespace DunyaMutfagi.Audio
         void OnCleared(int step) => AudioManager.Play(Sfx.Match, Mathf.Min(maxCascadePitch, 1f + step * cascadePitchStep));
         void OnArrived(IngredientData _) => AudioManager.Play(Sfx.CollectArrive);
         void OnSpecialCreated(Vector2Int _, SpecialKind __) => AudioManager.Play(Sfx.SpecialCreated);
+        void OnMoldCleaned(Vector2Int _) => AudioManager.Play(Sfx.MoldClean);
+        void OnMoldSpread(Vector2Int _) => AudioManager.Play(Sfx.MoldSpread);
 
         void OnCombo(Vector2Int _)
         {

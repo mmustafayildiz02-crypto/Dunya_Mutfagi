@@ -32,8 +32,29 @@ namespace DunyaMutfagi.Flow
         /// <summary>Güçlendiriciler tahtaya konunca çağrılır (tekrar oynamada yeniden verilmez).</summary>
         public static void ConsumeStartingBoosters() => startingBoosters.Clear();
 
-        public static void LoadMainMenu()
+        /// <summary>
+        /// Ana menü açılınca kaldığı yerden devam etsin mi (son ülkenin listesi ya da sıradaki ülkeye uçuş)?
+        /// Menü bunu bir kez okur ve sıfırlar (bkz. ConsumeContinueRequest).
+        /// </summary>
+        static bool continueRequested;
+
+        /// <summary>Küreyle başlayan normal ana menü.</summary>
+        public static void LoadMainMenu() => LoadMenu(false);
+
+        /// <summary>Sonuç panelindeki "Devam": menü son oynanan ülkeden devam eder.</summary>
+        public static void ContinueJourney() => LoadMenu(true);
+
+        /// <summary>Devam isteği varsa true döner ve isteği siler.</summary>
+        public static bool ConsumeContinueRequest()
         {
+            bool requested = continueRequested;
+            continueRequested = false;
+            return requested;
+        }
+
+        static void LoadMenu(bool continueJourney)
+        {
+            continueRequested = continueJourney;
             UnityEngine.Time.timeScale = 1f; // pause'dan çıkılmış olabilir
             SceneFader.LoadScene(MainMenuScene);
         }

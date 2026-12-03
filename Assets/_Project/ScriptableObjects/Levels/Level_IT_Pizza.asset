@@ -16,7 +16,7 @@ MonoBehaviour:
   country: "\u0130talya"
   dishName: Pizza
   dish: {fileID: 11400000, guid: e9d8dd3d504e96a4db2e1bf248bf5c5d, type: 2}
-  history: "Napoli'de do\u011Fan, mayal\u0131 ince hamurun \xFCzerine domates sosu ve peynir konarak \xE7ok s\u0131cak f\u0131r\u0131nda pi\u015Firilen yass\u0131 bir yemektir. En bilinen bi\xE7imi domates, mozzarella ve fesle\u011Fenli Margherita'd\u0131r. Un, su, maya ve tuzla yo\u011Frulan hamur mayaland\u0131r\u0131l\u0131p elle a\xE7\u0131l\u0131r; \xFCzerine domates sosu ve mozzarella yay\u0131l\u0131r, odun f\u0131r\u0131n\u0131nda birka\xE7 dakikada pi\u015Firilip taze fesle\u011Fenle servis edilir."
+  history: "Napoli'de do\u011Fdu. En \xFCnl\xFCs\xFC Margherita: domates, mozzarella ve fesle\u011Fen."
   keyIngredients:
   - Un
   - Domates
@@ -35,3 +35,6 @@ MonoBehaviour:
     amount: 55
   - ingredient: {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
     amount: 50
+  moldStart: 0
+  moldSpreadEvery: 2
+  moldMax: 16

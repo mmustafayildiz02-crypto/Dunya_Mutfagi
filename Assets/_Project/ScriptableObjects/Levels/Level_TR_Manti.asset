@@ -16,7 +16,7 @@ MonoBehaviour:
   country: "T\xFCrkiye"
   dishName: "Mant\u0131"
   dish: {fileID: 11400000, guid: 3462ffa506b5521438236e74b3fc0004, type: 2}
-  history: "Mant\u0131, Orta Asya'dan Anadolu'ya T\xFCrk g\xF6\xE7leriyle gelmi\u015F, k\xFC\xE7\xFCk hamur boh\xE7alar\u0131n\u0131n i\xE7ine baharatl\u0131 k\u0131yma konarak yap\u0131lan bir yemektir. Kayseri mant\u0131s\u0131, bir ka\u015F\u0131\u011Fa 40 tane s\u0131\u011Facak kadar k\xFC\xE7\xFCk olmas\u0131yla \xFCnl\xFCd\xFCr. \xDCzerine sar\u0131msakl\u0131 yo\u011Furt ve tereya\u011F\u0131nda k\u0131zd\u0131r\u0131lm\u0131\u015F sal\xE7al\u0131 sos d\xF6k\xFClerek, nane serpilerek servis edilir."
+  history: "Kayseri'nin minicik boh\xE7alar\u0131. \xDCst\xFCne yo\u011Furt ve tereya\u011Fl\u0131 sos d\xF6k\xFCl\xFCr."
   keyIngredients:
   - Hamur
   - "K\u0131yma"
@@ -36,3 +36,6 @@ MonoBehaviour:
     amount: 40
   - ingredient: {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
     amount: 35
+  moldStart: 0
+  moldSpreadEvery: 2
+  moldMax: 16

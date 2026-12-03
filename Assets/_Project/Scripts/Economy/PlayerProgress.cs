@@ -196,6 +196,13 @@ namespace DunyaMutfagi.Economy
             set { EnsureLoaded(); if (data.tutorialDone == value) return; data.tutorialDone = value; Commit(); }
         }
 
+        /// <summary>Küf engelinin tek satırlık tanıtımı görüldü mü?</summary>
+        public static bool MoldTutorialDone
+        {
+            get { EnsureLoaded(); return data.moldTutorialDone; }
+            set { EnsureLoaded(); if (data.moldTutorialDone == value) return; data.moldTutorialDone = value; Commit(); }
+        }
+
         // ---------- Ayarlar ----------
 
         public static bool MusicOn

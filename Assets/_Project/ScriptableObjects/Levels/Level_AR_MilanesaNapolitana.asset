@@ -16,7 +16,7 @@ MonoBehaviour:
   country: Arjantin
   dishName: Milanesa Napolitana
   dish: {fileID: 11400000, guid: 8e773fb191131e6409e8e2129aa80256, type: 2}
-  history: "\u0130nce d\xF6v\xFCl\xFCp galeta ununa bulanarak k\u0131zart\u0131lan etin (milanesa) Buenos Aires'te do\u011Fmu\u015F bir yorumudur. Ad\u0131n\u0131 \u0130talya'n\u0131n Napoli kentinden de\u011Fil, onu ilk sundu\u011Fu anlat\u0131lan 'N\xE1poli' adl\u0131 bir restorandan ald\u0131\u011F\u0131 s\xF6ylenir. K\u0131zarm\u0131\u015F etin \xFCzerine domates sosu, jambon ve mozzarella konup f\u0131r\u0131nda peynir eriyene dek pi\u015Firilir; genellikle patates k\u0131zartmas\u0131yla servis edilir."
+  history: "Pane edilmi\u015F etin \xFCst\xFCne domates sosu, jambon ve mozzarella konup f\u0131r\u0131nlan\u0131r. Buenos Aires'in klasi\u011Fi."
   keyIngredients:
   - Dana eti
   - Galeta unu
@@ -32,8 +32,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
   goals:
   - ingredient: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
-    amount: 70
+    amount: 65
   - ingredient: {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
-    amount: 70
+    amount: 65
   - ingredient: {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
     amount: 55
+  moldStart: 6
+  moldSpreadEvery: 2
+  moldMax: 16

@@ -16,7 +16,7 @@ MonoBehaviour:
   country: Meksika
   dishName: Burrito
   dish: {fileID: 11400000, guid: 48243278355381845ba308ae8495fc82, type: 2}
-  history: "B\xFCy\xFCk bir bu\u011Fday tortillas\u0131na et, pirin\xE7, fasulye ve peynir gibi malzemeler sar\u0131larak haz\u0131rlanan doyurucu bir yemektir; kuzey Meksika'da ve s\u0131n\u0131r b\xF6lgelerinde yayg\u0131nd\u0131r. Tortilla hafif\xE7e \u0131s\u0131t\u0131l\u0131p yumu\u015Fat\u0131l\u0131r. Ortas\u0131na baharatla pi\u015Fmi\u015F et, pirin\xE7, fasulye ve peynir dizilir; yanlar\u0131 i\xE7e katlan\u0131p s\u0131k\u0131ca rulo yap\u0131l\u0131r ve salsayla servis edilir."
+  history: "B\xFCy\xFCk tortillaya et, pirin\xE7, fasulye ve peynir sar\u0131l\u0131r. Doyurucu bir Meksika rulosu."
   keyIngredients:
   - "Bu\u011Fday tortillas\u0131"
   - "K\u0131yma"
@@ -32,8 +32,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
   goals:
   - ingredient: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
-    amount: 65
+    amount: 55
   - ingredient: {fileID: 11400000, guid: 9ee6279fc26b8404bba6e94a57310f3c, type: 2}
     amount: 60
   - ingredient: {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
-    amount: 50
+    amount: 55
+  moldStart: 4
+  moldSpreadEvery: 2
+  moldMax: 12

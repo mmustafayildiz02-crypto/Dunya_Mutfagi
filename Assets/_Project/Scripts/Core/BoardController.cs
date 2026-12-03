@@ -68,6 +68,16 @@ namespace DunyaMutfagi.Core
         /// <summary>Tüm zincirleme patlamalar bitip tahta durulduğunda.</summary>
         public event Action BoardSettled;
 
+        /// <summary>Bir taşın küfü temizlendiğinde (hücre). Efekt/ses için.</summary>
+        public event Action<Vector2Int> MoldCleaned;
+
+        /// <summary>Küf bir taşa yayıldığında (hücre). Efekt/ses için.</summary>
+        public event Action<Vector2Int> MoldSpread;
+
+        [Header("Küf")]
+        [Tooltip("Küf yayıldıktan sonra oyuncunun görmesi için bekleme (sn).")]
+        [SerializeField] float moldSpreadPause = 0.35f;
+
         /// <summary>Ana menüde seçilen seviye; yoksa Inspector'daki seviye.</summary>
         public LevelData Level => Flow.GameFlow.SelectedLevel != null ? Flow.GameFlow.SelectedLevel : level;
         public Board Board { get; private set; }
@@ -82,6 +92,8 @@ namespace DunyaMutfagi.Core
         int cascadeStep;
         Vector2Int? dragStart;
         Vector2 dragStartScreen;
+        bool moldCleanedThisMove;
+        int movesWithoutMoldCleaning;
 
         int TypeCount => Level.ingredients.Count;
 
@@ -106,7 +118,7 @@ namespace DunyaMutfagi.Core
             if (boosters == null || boosters.Count == 0) return;
             var candidates = new List<Vector2Int>();
             foreach (var p in Board.AllCells())
-                if (Board.GetSpecial(p) == SpecialKind.None) candidates.Add(p);
+                if (Board.GetSpecial(p) == SpecialKind.None && !Board.IsMoldy(p)) candidates.Add(p);
 
             foreach (var kind in boosters)
             {
@@ -135,7 +147,7 @@ namespace DunyaMutfagi.Core
 
             var candidates = new List<Vector2Int>();
             foreach (var p in Board.AllCells())
-                if (Board.GetSpecial(p) == SpecialKind.None && Board[p] >= 0) candidates.Add(p);
+                if (Board.GetSpecial(p) == SpecialKind.None && Board[p] >= 0 && !Board.IsMoldy(p)) candidates.Add(p);
 
             var converted = new HashSet<Vector2Int>();
             for (int i = 0; i < movesLeft && candidates.Count > 0; i++)
@@ -167,11 +179,21 @@ namespace DunyaMutfagi.Core
 
         // ---------- Kurulum ----------
 
-        void BuildBoard()
+        /// <param name="fresh">true: yeni tahta (küf baştan ekilir). false: karıştırma (küf yerinde kalır).</param>
+        void BuildBoard(bool fresh = true)
         {
-            Board = new Board(Level.width, Level.height);
+            if (fresh || Board == null)
+            {
+                Board = new Board(Level.width, Level.height);
+                movesWithoutMoldCleaning = 0;
+                if (Level.HasMold)
+                {
+                    Board.FillWithoutMatches(TypeCount, rng); // küf ekmek için taş tipleri gerekir
+                    MoldRules.Seed(Board, Level.moldStart, rng);
+                }
+            }
             tiles = new Tile[Level.width, Level.height];
-            do { Board.FillWithoutMatches(TypeCount, rng); } while (!Board.HasPossibleMove());
+            MoldRules.FillPlayable(Board, TypeCount, rng);
 
             foreach (var p in Board.AllCells())
             {
@@ -202,6 +224,7 @@ namespace DunyaMutfagi.Core
             var tile = go.AddComponent<Tile>();
             var ingredient = type >= 0 ? Level.ingredients[type] : null;
             tile.Init(ingredient, type, Board.GetSpecial(gridPos), gridPos, shadowMaterial);
+            if (Board.IsMoldy(gridPos)) tile.SetMold(true, animate: false);
             tiles[gridPos.x, gridPos.y] = tile;
             return tile;
         }
@@ -317,6 +340,7 @@ namespace DunyaMutfagi.Core
             }
 
             MoveUsed?.Invoke();
+            moldCleanedThisMove = false;
 
             var sa = Board.GetSpecial(a);
             var sb = Board.GetSpecial(b);
@@ -328,7 +352,7 @@ namespace DunyaMutfagi.Core
                 yield return ActivateSwapSpecials(moved: b, other: a);
             }
 
-            yield return ResolveCascade(moved: b, other: a);
+            yield return ResolveCascade(moved: b, other: a, afterPlayerMove: true);
             IsBusy = false;
         }
 
@@ -386,7 +410,7 @@ namespace DunyaMutfagi.Core
                     var converted = new List<Vector2Int>();
                     foreach (var c in Board.AllCells())
                     {
-                        if (Board[c] != type || Board.GetSpecial(c) != SpecialKind.None) continue;
+                        if (Board[c] != type || Board.GetSpecial(c) != SpecialKind.None || Board.IsMoldy(c)) continue;
                         var kind = partnerKind.IsKnife()
                             ? (rng.Next(2) == 0 ? SpecialKind.KnifeHorizontal : SpecialKind.KnifeVertical)
                             : partnerKind;
@@ -410,7 +434,7 @@ namespace DunyaMutfagi.Core
             yield return ClearRoutine(cells, new List<SpecialSpawn>(), activated, blastCenter: moved);
         }
 
-        IEnumerator ResolveCascade(Vector2Int? moved, Vector2Int? other)
+        IEnumerator ResolveCascade(Vector2Int? moved, Vector2Int? other, bool afterPlayerMove = false)
         {
             var matches = MatchFinder.FindAll(Board);
             while (matches.Count > 0)
@@ -421,6 +445,19 @@ namespace DunyaMutfagi.Core
 
                 moved = other = null; // zincirleme eşleşmelerde güçlendirici grubun ortasında doğar
                 matches = MatchFinder.FindAll(Board);
+            }
+
+            // Bu hamlede hiç küf temizlenmediyse küf yavaşça yayılır
+            if (afterPlayerMove && Level.HasMold)
+            {
+                var spread = MoldRules.AfterMove(Board, moldCleanedThisMove, ref movesWithoutMoldCleaning,
+                    Level.moldSpreadEvery, Level.moldMax, rng);
+                if (spread.HasValue)
+                {
+                    tiles[spread.Value.x, spread.Value.y]?.SetMold(true, animate: true);
+                    MoldSpread?.Invoke(spread.Value);
+                    yield return new WaitForSeconds(moldSpreadPause);
+                }
             }
 
             if (!Board.HasPossibleMove())
@@ -452,6 +489,14 @@ namespace DunyaMutfagi.Core
             {
                 SpecialActivated?.Invoke(p, Board.GetSpecial(p));
                 if (!blastCenter.HasValue) blastCenter = p;
+            }
+
+            // Küflü taşlar patlamaz; onlar ve patlayan taşların komşusu olan küflüler temizlenir
+            foreach (var c in MoldRules.ExtractAndClean(Board, cells))
+            {
+                moldCleanedThisMove = true;
+                tiles[c.x, c.y]?.SetMold(false, animate: true);
+                MoldCleaned?.Invoke(c);
             }
 
             CellsCleared?.Invoke(cascadeStep++);
@@ -528,7 +573,7 @@ namespace DunyaMutfagi.Core
                 if (tile != null) pops.Add(tile.Pop(popDuration));
             yield return WaitAll(pops);
 
-            BuildBoard();
+            BuildBoard(fresh: false); // küf yerinde kalır
             yield return new WaitForSeconds(appearDuration);
         }
 

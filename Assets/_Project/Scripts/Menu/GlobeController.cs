@@ -28,6 +28,12 @@ namespace DunyaMutfagi.Menu
         [SerializeField] float idleDelay = 2.5f;
         [SerializeField] float tapMaxPixels = 18f;
 
+        [Header("Ülke önceliği")]
+        [Tooltip("Dokunulan nokta bir ülkeye bu açıdan (derece) yakınsa, kıta merkezi yerine o ülkenin kıtası seçilir.")]
+        [SerializeField] float countryPickDegrees = 8f;
+        [Tooltip("Ekran ortasına bu açıdan (derece) yakın bir ülke varsa, parlayan kıta o ülkenin kıtası olur.")]
+        [SerializeField] float countryFocusDegrees = 10f;
+
         [Header("Geri çekilme")]
         [SerializeField] Vector3 pulledBackOffset = new Vector3(0f, 1.6f, 3.5f);
         [SerializeField] float pullDuration = 0.45f;
@@ -41,6 +47,13 @@ namespace DunyaMutfagi.Menu
         public bool InputEnabled { get; set; } = true;
         public WorldData World => world;
 
+        /// <summary>Küreyi kod yönetiyor (ör. uçak uçuşu): dokunma ve boşta dönme durur.</summary>
+        public bool Scripted { get; set; }
+        /// <summary>Döndürülen küre gövdesi; ülke iğneleri bunun altında.</summary>
+        public Transform Body => globe;
+        /// <summary>Küre yüzeyinin gövdenin yerel uzayındaki yarıçapı.</summary>
+        public float LocalRadius => radius * transform.lossyScale.x / globe.lossyScale.x;
+
         Vector3 homePosition;
         Vector2 angularVelocity; // derece/sn (x: yatay sürükleme, y: dikey)
         Vector2 pressPos, lastPos;
@@ -48,15 +61,45 @@ namespace DunyaMutfagi.Menu
         float lastInteraction;
         Coroutine moveRoutine;
 
+        // Kıta sınırındaki ülkeler (ör. Fas, Avrupa merkezine Afrika merkezinden yakın) doğru kıtayı açsın diye
+        readonly List<(Vector3 direction, ContinentView continent)> countryAnchors = new List<(Vector3, ContinentView)>();
+
         void Awake()
         {
             if (cam == null) cam = Camera.main;
             homePosition = transform.position;
-            foreach (var c in continents) c.Init(world);
+            foreach (var c in continents)
+            {
+                c.Init(world);
+                foreach (var country in world.continents[c.ContinentIndex].countries)
+                    countryAnchors.Add((WorldData.LatLonToDirection(country.latLon), c));
+            }
+        }
+
+        /// <summary>Yerel yöne verilen açıdan daha yakın olan en yakın ülkenin kıtası; yoksa null.</summary>
+        ContinentView NearestCountryContinent(Vector3 localDirection, float maxDegrees)
+        {
+            ContinentView best = null;
+            float bestAngle = maxDegrees;
+            foreach (var (direction, continent) in countryAnchors)
+            {
+                float angle = Vector3.Angle(localDirection, direction);
+                if (angle < bestAngle) { bestAngle = angle; best = continent; }
+            }
+            return best;
         }
 
         void Update()
         {
+            if (Scripted)
+            {
+                pressing = false;
+                angularVelocity = Vector2.zero;
+                lastInteraction = Time.time;
+                UpdateFocus();
+                return;
+            }
+
             HandleInput();
 
             if (!pressing)
@@ -126,12 +169,15 @@ namespace DunyaMutfagi.Menu
         void UpdateFocus()
         {
             Vector3 toCamera = -cam.transform.forward;
-            ContinentView best = null;
+            ContinentView best = NearestCountryContinent(globe.InverseTransformDirection(toCamera), countryFocusDegrees);
             float bestDot = 0.55f; // yeterince önde değilse hiçbiri
-            foreach (var c in continents)
+            if (best == null)
             {
-                float d = Vector3.Dot(globe.TransformDirection(c.LocalDirection), toCamera);
-                if (d > bestDot) { bestDot = d; best = c; }
+                foreach (var c in continents)
+                {
+                    float d = Vector3.Dot(globe.TransformDirection(c.LocalDirection), toCamera);
+                    if (d > bestDot) { bestDot = d; best = c; }
+                }
             }
             if (best == Focused) return;
             if (Focused != null) Focused.SetHighlighted(false);
@@ -154,6 +200,9 @@ namespace DunyaMutfagi.Menu
             Vector3 hit = ray.origin + ray.direction * (-b - Mathf.Sqrt(disc));
             Vector3 local = globe.InverseTransformDirection((hit - center).normalized);
 
+            var byCountry = NearestCountryContinent(local, countryPickDegrees);
+            if (byCountry != null) return byCountry;
+
             ContinentView best = null;
             float bestAngle = float.MaxValue;
             foreach (var cv in continents)
@@ -170,6 +219,51 @@ namespace DunyaMutfagi.Menu
             StopMove();
             angularVelocity = Vector2.zero;
             moveRoutine = StartCoroutine(RotateTo(continent));
+        }
+
+        /// <summary>Küre rotasyonu: yerel yön kameraya bakar, kürenin kuzeyi ekranda yukarıda kalır.</summary>
+        public Quaternion RotationFacing(Vector3 localDirection)
+        {
+            Vector3 toCamera = -cam.transform.forward;
+            return Quaternion.LookRotation(toCamera, cam.transform.up)
+                   * Quaternion.Inverse(Quaternion.LookRotation(localDirection, Vector3.up));
+        }
+
+        /// <summary>Küreyi anında, verilen yerel yön kameraya bakacak şekilde döndürür (kuzey yukarıda).</summary>
+        public void FaceDirection(Vector3 localDirection)
+        {
+            StopMove();
+            angularVelocity = Vector2.zero;
+            globe.rotation = RotationFacing(localDirection);
+        }
+
+        /// <summary>Küreyi yumuşakça, verilen yerel yön kameraya bakacak şekilde döndürür (kuzey yukarıda).</summary>
+        public void FocusOnDirection(Vector3 localDirection, float duration = 0.5f)
+        {
+            StopMove();
+            angularVelocity = Vector2.zero;
+            moveRoutine = StartCoroutine(RotateToRotation(RotationFacing(localDirection), duration));
+        }
+
+        /// <summary>FocusOnDirection'ın beklenebilir hali.</summary>
+        public IEnumerator TurnToFace(Vector3 localDirection, float duration)
+        {
+            FocusOnDirection(localDirection, duration);
+            while (moveRoutine != null) yield return null;
+        }
+
+        IEnumerator RotateToRotation(Quaternion target, float duration)
+        {
+            Quaternion start = globe.rotation;
+            for (float t = 0; t < duration; t += Time.deltaTime)
+            {
+                float k = t / duration;
+                globe.rotation = Quaternion.Slerp(start, target, k * k * (3f - 2f * k));
+                yield return null;
+            }
+            globe.rotation = target;
+            lastInteraction = Time.time + 999f; // seçimden sonra boşta dönme olmasın
+            moveRoutine = null;
         }
 
         /// <summary>Panel açılınca küreyi geri/yukarı çeker; kapanınca yerine getirir.</summary>

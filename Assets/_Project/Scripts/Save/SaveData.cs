@@ -19,6 +19,9 @@ namespace DunyaMutfagi.Save
         /// <summary>İlk seviye eğitimi görüldü mü?</summary>
         public bool tutorialDone;
 
+        /// <summary>Küf engelinin tanıtımı görüldü mü? (Eski kayıtlarda alan yoksa false okunur.)</summary>
+        public bool moldTutorialDone;
+
         [Header("Ayarlar")]
         public bool musicOn = true;
         public bool sfxOn = true;

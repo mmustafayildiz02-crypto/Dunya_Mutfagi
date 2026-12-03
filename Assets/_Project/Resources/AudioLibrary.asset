@@ -69,6 +69,14 @@ MonoBehaviour:
     clips: []
     volume: 0.6
     pitchVariance: 0.05
+  - id: 14
+    clips: []
+    volume: 0.8
+    pitchVariance: 0.08
+  - id: 15
+    clips: []
+    volume: 0.8
+    pitchVariance: 0.08
   music:
   - id: 0
     clip: {fileID: 0}

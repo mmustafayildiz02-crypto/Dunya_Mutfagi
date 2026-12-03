@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace DunyaMutfagi.UI
 {
-    /// <summary>Seviye sonu paneli: "Kazandın!" + altın ödülü ya da "Hamle Bitti" + kalan can; Tekrar ve Menü.</summary>
+    /// <summary>Seviye sonu paneli: "Kazandın!" + altın ödülü ya da "Hamle Bitti" + kalan can; Tekrar, Devam ve Menü.</summary>
     public class ResultPanelUI : MonoBehaviour
     {
         [SerializeField] LevelSession session;
@@ -17,6 +17,8 @@ namespace DunyaMutfagi.UI
         [SerializeField] Button retryButton;
         [Tooltip("Ana menüye dönüş (boş bırakılabilir).")]
         [SerializeField] Button menuButton;
+        [Tooltip("Devam: menüye dönüp son ülkenin tarif listesini açar ya da sıradaki ülkeye uçar (boş bırakılabilir).")]
+        [SerializeField] Button continueButton;
         [Tooltip("Kazanınca panel en az bu kadar geç açılır; tabak ve şef sevinci görünsün (sn).")]
         [SerializeField] float minWinDelay = 1.8f;
 
@@ -37,6 +39,7 @@ namespace DunyaMutfagi.UI
             retryText = retryButton.GetComponentInChildren<TMP_Text>();
             retryButton.onClick.AddListener(session.Restart);
             if (menuButton != null) menuButton.onClick.AddListener(Flow.GameFlow.LoadMainMenu);
+            if (continueButton != null) continueButton.onClick.AddListener(Flow.GameFlow.ContinueJourney);
         }
 
         void OnEnable()

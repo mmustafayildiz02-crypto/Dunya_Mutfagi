@@ -16,7 +16,7 @@ MonoBehaviour:
   country: "T\xFCrkiye"
   dishName: Lahmacun
   dish: {fileID: 11400000, guid: 2998c1249bf39094d9edd7801c0b0649, type: 2}
-  history: "\u0130nce a\xE7\u0131lm\u0131\u015F hamurun \xFCzerine k\u0131ymal\u0131, sebzeli ve baharatl\u0131 har\xE7 yay\u0131larak y\xFCksek \u0131s\u0131da pi\u015Firilen yass\u0131 bir f\u0131r\u0131n yeme\u011Fidir. K\u0131yma, domates, biber ve maydanoz ince do\u011Fran\u0131p baharatla kar\u0131\u015Ft\u0131r\u0131l\u0131r; har\xE7 ince hamura yay\u0131l\u0131r ve \xE7ok s\u0131cak f\u0131r\u0131nda kenarlar\u0131 k\u0131zarana dek pi\u015Firilir. \xDCzerine maydanoz ve limon s\u0131k\u0131larak servis edilir."
+  history: "\u0130nce hamura baharatl\u0131 k\u0131yma yay\u0131l\u0131r, \xE7ok s\u0131cak f\u0131r\u0131nda pi\u015Fer. Maydanoz ve limonla yenir."
   keyIngredients:
   - Unlu hamur
   - "K\u0131yma"
@@ -35,3 +35,6 @@ MonoBehaviour:
     amount: 50
   - ingredient: {fileID: 11400000, guid: 9ee6279fc26b8404bba6e94a57310f3c, type: 2}
     amount: 40
+  moldStart: 0
+  moldSpreadEvery: 2
+  moldMax: 16

@@ -43,6 +43,17 @@ namespace DunyaMutfagi.Core
                 score += spawn.Kind == SpecialKind.Hat ? 300 : spawn.Kind == SpecialKind.Pot ? 200 : 150;
             foreach (var m in matches)
                 score += m.Length * (isGoalType != null && isGoalType(m.Type) ? 10 : 3);
+
+            // Küfü temizleyen hamleler öne çıksın (yayılmayı durdurur)
+            var cleaned = new System.Collections.Generic.HashSet<Vector2Int>();
+            foreach (var m in matches)
+                foreach (var c in m.Cells)
+                    foreach (var d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                    {
+                        var n = c + d;
+                        if (board.IsInside(n) && board.IsMoldy(n)) cleaned.Add(n);
+                    }
+            score += cleaned.Count * 25;
             return score;
         }
     }

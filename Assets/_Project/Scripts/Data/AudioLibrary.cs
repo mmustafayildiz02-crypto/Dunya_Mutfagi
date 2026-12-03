@@ -20,6 +20,8 @@ namespace DunyaMutfagi.Data
         OutOfMoves,
         Coin,
         Button,
+        MoldClean,
+        MoldSpread,
     }
 
     public enum Music { Menu, Game }

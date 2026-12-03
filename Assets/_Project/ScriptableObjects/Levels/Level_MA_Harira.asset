@@ -16,7 +16,7 @@ MonoBehaviour:
   country: Fas
   dishName: Harira
   dish: {fileID: 11400000, guid: 4d777f98a360a244995c49c409ebe965, type: 2}
-  history: "Fas'ta \xF6zellikle Ramazan'da iftar sofralar\u0131n\u0131 a\xE7an, doyurucu bir domates \xE7orbas\u0131d\u0131r. Nohut, mercimek, \u015Fehriye ve kimi zaman et; domates, kereviz, maydanoz ve ki\u015Fni\u015Fle birlikte pi\u015Firilir. Zencefil, tar\xE7\u0131n ve zerde\xE7al \xE7orbaya s\u0131cak bir tat verir; yan\u0131nda hurma ve limonla servis edilir."
+  history: "Fas'ta iftar\u0131 a\xE7an doyurucu domates \xE7orbas\u0131. \u0130\xE7inde nohut, mercimek ve \u015Fehriye var."
   keyIngredients:
   - Domates
   - Nohut ve mercimek
@@ -32,8 +32,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
   goals:
   - ingredient: {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
-    amount: 60
+    amount: 55
   - ingredient: {fileID: 11400000, guid: d676d61b69e85954f9598afca3a50b9e, type: 2}
     amount: 50
   - ingredient: {fileID: 11400000, guid: 301047dfe28790c48a087c1d46e942b2, type: 2}
     amount: 45
+  moldStart: 2
+  moldSpreadEvery: 3
+  moldMax: 8

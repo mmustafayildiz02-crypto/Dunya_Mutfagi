@@ -16,7 +16,7 @@ MonoBehaviour:
   country: "T\xFCrkiye"
   dishName: Menemen
   dish: {fileID: 11400000, guid: c898a03252fd07247939fb115cd0a3fd, type: 2}
-  history: "Yumurta, domates ve biberin tavada pi\u015Firildi\u011Fi sevilen bir kahvalt\u0131 yeme\u011Fidir; so\u011Fan kullan\u0131m\u0131 evden eve de\u011Fi\u015Fir. Biber ya\u011Fda yumu\u015Fat\u0131l\u0131r, do\u011Franm\u0131\u015F domates eklenip suyunu biraz \xE7ekmesi beklenir. Ard\u0131ndan yumurtalar k\u0131r\u0131l\u0131r ve kar\u0131\u015Ft\u0131r\u0131larak ya da b\xFCt\xFCn b\u0131rak\u0131larak pi\u015Firilir. Sahanda, s\u0131cak ekmekle servis edilir."
+  history: "Domates, biber ve yumurtayla bir kahvalt\u0131 klasi\u011Fi. Sahandan, s\u0131cak ekmekle yenir."
   keyIngredients:
   - Yumurta
   - Domates
@@ -37,3 +37,6 @@ MonoBehaviour:
     amount: 40
   - ingredient: {fileID: 11400000, guid: 74443dddd9404d64f8396d386fe0c7dc, type: 2}
     amount: 25
+  moldStart: 0
+  moldSpreadEvery: 2
+  moldMax: 16

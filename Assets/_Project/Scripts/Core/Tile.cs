@@ -171,6 +171,89 @@ namespace DunyaMutfagi.Core
             return go;
         }
 
+        // ---------- Küf ----------
+
+        // Bozulmuş hissi: mat gri-yeşil örtü, üstünde koyu/açık tüy kümeleri ve beyaz spor noktaları
+        static readonly Color MoldBase = new Color(0.55f, 0.61f, 0.48f);
+        static readonly Color MoldDark = new Color(0.40f, 0.47f, 0.34f);
+        static readonly Color MoldLight = new Color(0.70f, 0.75f, 0.62f);
+        static readonly Color MoldSpore = new Color(0.93f, 0.95f, 0.89f);
+
+        // Tüy kümeleri: (x, y, boyut); örtünün yüzeyine gömülü
+        static readonly Vector3[] MoldTufts =
+        {
+            new Vector3(-0.2f, 0.18f, 0.24f), new Vector3(0.06f, 0.24f, 0.2f), new Vector3(0.24f, 0.1f, 0.22f),
+            new Vector3(-0.24f, -0.06f, 0.2f), new Vector3(0.0f, 0.0f, 0.26f), new Vector3(0.22f, -0.18f, 0.2f),
+            new Vector3(-0.1f, -0.24f, 0.22f), new Vector3(0.12f, -0.02f, 0.16f),
+        };
+
+        static readonly Vector2[] MoldSpores =
+        {
+            new Vector2(-0.12f, 0.08f), new Vector2(0.16f, 0.22f), new Vector2(0.28f, -0.04f),
+            new Vector2(-0.26f, -0.2f), new Vector2(0.04f, -0.16f),
+        };
+
+        Transform moldRoot;
+
+        public bool IsMoldy => moldRoot != null;
+
+        /// <summary>Küf kaplamasını ekler/kaldırır. animate: yayılırken büyür, temizlenirken kabarıp söner.</summary>
+        public void SetMold(bool on, bool animate)
+        {
+            if (on)
+            {
+                if (moldRoot != null) return;
+                moldRoot = new GameObject("Mold").transform;
+                moldRoot.SetParent(visual, false);
+                // Örtü taşın büyük kısmını kapatır; kenarlarda taşın rengi seçilir
+                AddPart(moldRoot, PrimitiveType.Sphere, MoldBase, new Vector3(0.84f, 0.84f, 0.3f),
+                    new Vector3(0f, 0f, -0.2f), Quaternion.identity, 0f, 0.05f).name = "Coat";
+                for (int i = 0; i < MoldTufts.Length; i++)
+                {
+                    var s = MoldTufts[i];
+                    AddPart(moldRoot, PrimitiveType.Sphere, i % 3 == 0 ? MoldLight : MoldDark,
+                        new Vector3(s.z, s.z, s.z * 0.55f), new Vector3(s.x, s.y, -0.3f), Quaternion.identity, 0f, 0.05f);
+                }
+                foreach (var p in MoldSpores)
+                    AddPart(moldRoot, PrimitiveType.Sphere, MoldSpore, new Vector3(0.07f, 0.07f, 0.05f),
+                        new Vector3(p.x, p.y, -0.37f), Quaternion.identity, 0f, 0.3f);
+                if (animate && Application.isPlaying) StartCoroutine(GrowMold(moldRoot, 0.35f));
+            }
+            else
+            {
+                if (moldRoot == null) return;
+                var root = moldRoot;
+                moldRoot = null;
+                if (animate && Application.isPlaying) StartCoroutine(PuffMold(root, 0.3f));
+                else if (Application.isPlaying) Destroy(root.gameObject);
+                else DestroyImmediate(root.gameObject);
+            }
+        }
+
+        static IEnumerator GrowMold(Transform root, float duration)
+        {
+            for (float t = 0; t < duration; t += Time.deltaTime)
+            {
+                if (!root) yield break;
+                float k = t / duration;
+                root.localScale = Vector3.one * (k + 0.25f * Mathf.Sin(k * Mathf.PI));
+                yield return null;
+            }
+            if (root) root.localScale = Vector3.one;
+        }
+
+        static IEnumerator PuffMold(Transform root, float duration)
+        {
+            for (float t = 0; t < duration; t += Time.deltaTime)
+            {
+                if (!root) yield break;
+                float k = t / duration;
+                root.localScale = Vector3.one * Mathf.Lerp(1f, 1.4f, k) * (1f - k * k);
+                yield return null;
+            }
+            if (root) Destroy(root.gameObject);
+        }
+
         // ---------- Animasyonlar ----------
         // Not: taş bir animasyonun ortasında yok edilebilir (ör. güçlendiriciye dönüşüm);
         // her beklemeden sonra "if (!this) yield break;" animasyonu güvenle bitirir.

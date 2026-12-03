@@ -16,7 +16,7 @@ MonoBehaviour:
   country: Meksika
   dishName: Taco
   dish: {fileID: 11400000, guid: 4767ea218177e6e45ba765d1e0958daf, type: 2}
-  history: "M\u0131s\u0131r ya da bu\u011Fday tortillas\u0131n\u0131n i\xE7ine et, sebze veya fasulye konup katlanarak elle yenen, Meksika mutfa\u011F\u0131n\u0131n en bilinen yeme\u011Fidir; sokak tezg\xE2hlar\u0131ndan ev sofralar\u0131na say\u0131s\u0131z \xE7e\u015Fidi vard\u0131r. Tortilla tavada \u0131s\u0131t\u0131l\u0131r; baharatla pi\u015Firilmi\u015F k\u0131yma ya da et ortas\u0131na konur. \xDCzerine do\u011Franm\u0131\u015F so\u011Fan, ki\u015Fni\u015F ve salsa eklenir, limon s\u0131k\u0131larak servis edilir."
+  history: "Tortillaya baharatl\u0131 et konur, katlan\u0131p elle yenir. \xDCst\xFCne so\u011Fan, ki\u015Fni\u015F ve salsa eklenir."
   keyIngredients:
   - "M\u0131s\u0131r tortillas\u0131"
   - "K\u0131yma"
@@ -32,6 +32,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
   goals:
   - ingredient: {fileID: 11400000, guid: 9ee6279fc26b8404bba6e94a57310f3c, type: 2}
-    amount: 80
+    amount: 75
   - ingredient: {fileID: 11400000, guid: 4b4deffbe1a9c074a9e30c84592fabce, type: 2}
     amount: 65
+  moldStart: 3
+  moldSpreadEvery: 2
+  moldMax: 12

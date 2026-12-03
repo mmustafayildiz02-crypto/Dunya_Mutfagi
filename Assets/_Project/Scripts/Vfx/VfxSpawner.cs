@@ -39,6 +39,8 @@ namespace DunyaMutfagi.Effects
             Board.SpecialActivated += OnSpecialActivated;
             Board.SpecialCreated += OnSpecialCreated;
             Board.ComboTriggered += OnCombo;
+            Board.MoldCleaned += OnMoldCleaned;
+            Board.MoldSpread += OnMoldSpread;
             session.StateChanged += OnStateChanged;
         }
 
@@ -48,6 +50,8 @@ namespace DunyaMutfagi.Effects
             Board.SpecialActivated -= OnSpecialActivated;
             Board.SpecialCreated -= OnSpecialCreated;
             Board.ComboTriggered -= OnCombo;
+            Board.MoldCleaned -= OnMoldCleaned;
+            Board.MoldSpread -= OnMoldSpread;
             session.StateChanged -= OnStateChanged;
         }
 
@@ -77,6 +81,12 @@ namespace DunyaMutfagi.Effects
 
         void OnCombo(Vector2Int cell) =>
             Spawn(Vfx.Combo, Forward(Board.GridToWorld(cell)), Board.transform.rotation);
+
+        void OnMoldCleaned(Vector2Int cell) =>
+            Spawn(Vfx.MoldClean, Forward(Board.GridToWorld(cell)), Board.transform.rotation);
+
+        void OnMoldSpread(Vector2Int cell) =>
+            Spawn(Vfx.MoldSpread, Forward(Board.GridToWorld(cell)), Board.transform.rotation);
 
         void OnStateChanged(LevelState state)
         {

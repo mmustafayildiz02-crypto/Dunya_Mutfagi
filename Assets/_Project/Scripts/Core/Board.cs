@@ -13,8 +13,12 @@ namespace DunyaMutfagi.Core
         /// <summary>Rengi olmayan hücre (Aşçı Şapkası). Hiçbir şeyle eşleşmez.</summary>
         public const int NoColor = -2;
 
+        /// <summary>Eşleşme taramasında küflü hücrenin tipi: hiçbir şeyle eşleşmez.</summary>
+        public const int Blocked = -3;
+
         readonly int[,] cells;
         readonly SpecialKind[,] specials;
+        readonly bool[,] mold;
 
         public int Width { get; }
         public int Height { get; }
@@ -25,8 +29,28 @@ namespace DunyaMutfagi.Core
             Height = height;
             cells = new int[width, height];
             specials = new SpecialKind[width, height];
+            mold = new bool[width, height];
             Clear();
         }
+
+        // ---------- Küf (bkz. MoldRules) ----------
+
+        /// <summary>Hücredeki taş küflü mü? Küflü taş kaydırılamaz ve eşleşmeye katılmaz; taşla birlikte düşer.</summary>
+        public bool IsMoldy(Vector2Int p) => mold[p.x, p.y];
+        public void SetMold(Vector2Int p, bool value) => mold[p.x, p.y] = value;
+
+        public int MoldCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var m in mold) if (m) n++;
+                return n;
+            }
+        }
+
+        /// <summary>Eşleşme için hücrenin tipi: küflüyse Blocked, değilse taşın tipi.</summary>
+        public int MatchType(Vector2Int p) => mold[p.x, p.y] ? Blocked : cells[p.x, p.y];
 
         public int this[int x, int y]
         {
@@ -43,11 +67,12 @@ namespace DunyaMutfagi.Core
         public SpecialKind GetSpecial(Vector2Int p) => specials[p.x, p.y];
         public void SetSpecial(Vector2Int p, SpecialKind kind) => specials[p.x, p.y] = kind;
 
-        /// <summary>Hücreyi boşaltır (tip ve güçlendirici).</summary>
+        /// <summary>Hücreyi boşaltır (tip, güçlendirici ve küf).</summary>
         public void ClearCell(Vector2Int p)
         {
             cells[p.x, p.y] = Empty;
             specials[p.x, p.y] = SpecialKind.None;
+            mold[p.x, p.y] = false;
         }
 
         public bool IsInside(Vector2Int p) => p.x >= 0 && p.y >= 0 && p.x < Width && p.y < Height;
@@ -66,6 +91,7 @@ namespace DunyaMutfagi.Core
                 {
                     cells[x, y] = Empty;
                     specials[x, y] = SpecialKind.None;
+                    mold[x, y] = false;
                 }
         }
 
@@ -73,9 +99,13 @@ namespace DunyaMutfagi.Core
         {
             (cells[a.x, a.y], cells[b.x, b.y]) = (cells[b.x, b.y], cells[a.x, a.y]);
             (specials[a.x, a.y], specials[b.x, b.y]) = (specials[b.x, b.y], specials[a.x, a.y]);
+            (mold[a.x, a.y], mold[b.x, b.y]) = (mold[b.x, b.y], mold[a.x, a.y]);
         }
 
-        /// <summary>Tahtayı, hazır hiçbir 3'lü eşleşme olmayacak şekilde rastgele doldurur (güçlendiriciler silinir).</summary>
+        /// <summary>
+        /// Tahtayı, hazır hiçbir 3'lü eşleşme olmayacak şekilde rastgele doldurur (güçlendiriciler silinir).
+        /// Küf yerinde kalır (karıştırmada küflü hücreler korunur); küflü taşların tipi de yeniden seçilir.
+        /// </summary>
         public void FillWithoutMatches(int typeCount, System.Random rng)
         {
             var candidates = new List<int>(typeCount);
@@ -115,8 +145,10 @@ namespace DunyaMutfagi.Core
                     {
                         cells[x, write] = cells[x, y];
                         specials[x, write] = specials[x, y];
+                        mold[x, write] = mold[x, y];
                         cells[x, y] = Empty;
                         specials[x, y] = SpecialKind.None;
+                        mold[x, y] = false;
                         moves.Add((new Vector2Int(x, y), new Vector2Int(x, write)));
                     }
                     write++;
@@ -149,6 +181,7 @@ namespace DunyaMutfagi.Core
         public bool IsValidSwap(Vector2Int a, Vector2Int b)
         {
             if (!IsInside(a) || !IsInside(b)) return false;
+            if (IsMoldy(a) || IsMoldy(b)) return false;
             var sa = GetSpecial(a);
             var sb = GetSpecial(b);
             if (sa == SpecialKind.Hat || sb == SpecialKind.Hat) return true;

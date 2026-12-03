@@ -20,6 +20,10 @@ namespace DunyaMutfagi.Data
         SpecialCreated,
         /// <summary>Seviye kazanıldı (tabak üstünde).</summary>
         WinConfetti,
+        /// <summary>Küf temizlendi (beyaz-yeşil puf).</summary>
+        MoldClean,
+        /// <summary>Küf bir taşa yayıldı (gri-yeşil toz).</summary>
+        MoldSpread,
     }
 
     /// <summary>

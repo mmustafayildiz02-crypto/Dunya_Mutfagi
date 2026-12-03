@@ -42,5 +42,15 @@ namespace DunyaMutfagi.Data
 
         [Tooltip("Seviyeyi kazanmak için toplanması gereken malzemeler.")]
         public List<Goal> goals = new List<Goal>();
+
+        [Header("Küf (engel)")]
+        [Tooltip("Seviye başında küflü taş sayısı. 0 = bu seviyede küf yok.")]
+        [Min(0)] public int moldStart;
+        [Tooltip("Hiç küf temizlenmeyen bu kadar hamleden sonra küf bir komşu taşa yayılır.")]
+        [Min(1)] public int moldSpreadEvery = 2;
+        [Tooltip("Küf en fazla bu kadar taşa yayılabilir (tahta tamamen kilitlenmesin).")]
+        [Min(1)] public int moldMax = 16;
+
+        public bool HasMold => moldStart > 0;
     }
 }

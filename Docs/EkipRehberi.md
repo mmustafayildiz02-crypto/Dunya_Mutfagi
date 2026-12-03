@@ -15,7 +15,7 @@ Bu rehber, oyunun mevcut halini (6 ülke × 3 yemek, 3D küre ve menü) ve her e
 | `Assets/_Project/Scenes/MainMenu.unity` | 0 | 3D küre, kıta → ülke (pasaport) → yemek → Bilgi Kartı → OYNA, mağaza, ayarlar |
 | `Assets/_Project/Scenes/Game.unity` | 1 | Şef + aşamalı tabak (üst), 8×8 kesme tahtası (alt), üst bar, paneller |
 
-Akış: `MainMenu` → (OYNA) → `Game` → (sonuç paneli MENÜ veya Pause → ANA MENÜ) → `MainMenu`.
+Akış: `MainMenu` → (OYNA) → `Game` → (sonuç paneli DEVAM / MENÜ veya Pause → ANA MENÜ) → `MainMenu`. DEVAM ile dönülünce menü son ülkenin listesini açar ya da sıradaki ülkeye uçar (bkz. 4.6).
 `Game` sahnesi doğrudan açılırsa, `Board` objesindeki Inspector seviyesiyle (Mantı) oynanır.
 
 ### Klasör yapısı
@@ -116,7 +116,7 @@ Genel kurallar (GDD 2 ve 8):
 - Kıta materyalinde **Emission açık** olmalı ve emission rengi tam siyah olmamalı (ör. 0,004). Aksi halde URP emission'ı kapatır ve odaktaki kıtanın parlaması görünmez.
 - Minyatür simgeler (`CountryPins/MiniDish_*`, `Landmark_Eyfel`, `Landmark_Piramit`) ve bulutlar (`Globe/Clouds`) da yer tutucu; yerlerine modeller konur.
 - Kıta merkezleri ve ülke konumları `World.asset` içinde enlem/boylam olarak tutulur.
-- **Ülke simgeleri elle eklenir:** Her ülke için `CountryPins` altında bir `Pin_<Ülke>` (iğne) ve ülkenin ilk yemeğinin `MiniDish_<Yemek>` minyatürü var. Bunlar `World.asset`'ten otomatik oluşmaz; yeni ülke eklenince ikisi de elle eklenmeli. Konum: ülkenin enlem/boylamı, küre merkezinden 1,72 birim uzakta, yerel +Y yüzeyden dışarı bakar (`WorldData.LatLonToDirection`). Minyatür, iğneden ~6–7° uzağa konur. Bugün 6 ülkenin hepsinde var.
+- **Ülke simgeleri elle eklenir:** Her ülke için `CountryPins` altında bir `Pin_<Ülke>` (iğne) ve ülkenin ilk yemeğinin `MiniDish_<Yemek>` minyatürü var. Bunlar `World.asset`'ten otomatik oluşmaz; yeni ülke eklenince ikisi de elle eklenmeli. Konum: ülkenin enlem/boylamı, küre merkezinden 1,72 birim uzakta, yerel +Y yüzeyden dışarı bakar (`WorldData.LatLonToDirection`). Minyatür, iğneden ~6–7° uzağa konur. Bugün 6 ülkenin hepsinde var. Dokunma: bir ülke iğnesine 8°'den yakın dokunuş o ülkenin kıtasını açar (kıta sınırındaki ülkeler, ör. Fas, yanlış kıtayı açmasın); ayar `GlobeController` › Ülke önceliği.
 
 ### 2.6 Diğer
 - Kesme tahtası: `Game › Board/CuttingBoard` (8,6 × 8,6 birim, 12° geriye yatık). Yer tutucu: yuvarlak köşeli, ön kenarı pahlı `Models/Placeholders/Mesh_CuttingBoard` ve `Textures/T_CuttingBoard.png` (ahşap damarı, 8×8 açık-koyu dama, hücre arası oluklar, koyu kenar). Ön yüz yerel z = −0,15'te; bu, taşların oturduğu yüzeydir.
@@ -195,7 +195,8 @@ Kurallar:
    - `ingredients`: tahtaya düşecek malzemeler, **en az 3**.
    - `width`/`height`: şimdilik 8×8. `moves` ve `goals` ile hedefleri ayarlayın.
    - `dish`: 2. adımdaki yemek dosyası.
-   - `history` ve `keyIngredients`: Bilgi Kartı metinleri.
+   - `history` ve `keyIngredients`: Bilgi Kartı metinleri. **Kısa tutun:** `history` 1–2 cümle, ~100 karakter (oyuncu okumaz, oynar).
+   - `moldStart` / `moldSpreadEvery` / `moldMax`: küf engeli (bkz. 4.5). `moldStart = 0` ise küf yok. **İlk 10 seviyede küf olmamalı** (test bunu denetler).
 4. **Dünyaya ekle:** `ScriptableObjects/World.asset` dosyasında ilgili ülkenin yemek satırının `level` alanına seviyeyi verin. `level` boş olan yemekler "Yakında" görünür.
    - **Ülke sırası:** Ülkeler `World.asset`'teki sırayla açılır: önce kıta sırası, sonra kıtadaki ülke sırası. Bugün: **Türkiye → İtalya → Hindistan → Fas → Meksika → Arjantin.** İlk ülke hep açıktır; bir ülke, bir öncekinin hazır olan bütün tarifleri bitince açılır (`PlayerProgress.IsCountryUnlocked`). Sırayı değiştirmek için listedeki sırayı değiştirmek yeterli.
    - İstisna: İçinde zaten tamamlanmış tarif olan ülke (eski kayıtlar) kilitlenmez.
@@ -219,7 +220,7 @@ Kurallar (kodda sabit):
 - Seviye ortasında **en az bir hamle yapıldıktan sonra** yeniden başlamak ya da menüye dönmek de 1 can götürür.
 - Kazanınca kalan hamleler Bıçak ya da Tencereye dönüşüp patlar (GDD 6).
 
-> **Denge: tek zorluk eğrisi (simülasyonla ayarlandı, 1 Aralık 2026).** Seviyeler açılış sırasında **sürekli zorlaşır**: ilk seviye (Mantı) en kolay, her seviye bir öncekinden biraz daha zor. Değerler `Dunya Mutfagi › Denge Simülasyonu` aracıyla bulundu (bkz. 5.2). İki bot kullanılır: **Rastgele** herhangi bir geçerli hamleyi, **Uzman** ipucu sisteminin en iyi hamlesini oynar. Gerçek oyuncu ikisinin arasındadır. Eğri, Rastgele botun kazanma oranının %93'ten %40'a inmesidir. Yalnızca hedef adetleri ayarlandı, hamle sayıları korunmuştur.
+> **Denge: tek zorluk eğrisi (simülasyonla ayarlandı, 1 Aralık 2026; küflü seviyeler 3 Aralık 2026'da yeniden ayarlandı).** Seviyeler açılış sırasında **sürekli zorlaşır**: ilk seviye (Mantı) en kolay, her seviye bir öncekinden biraz daha zor. Değerler `Dunya Mutfagi › Denge Simülasyonu` aracıyla bulundu (bkz. 5.2). İki bot kullanılır: **Rastgele** herhangi bir geçerli hamleyi, **Uzman** ipucu sisteminin en iyi hamlesini oynar. Gerçek oyuncu ikisinin arasındadır. Eğri, Rastgele botun kazanma oranının %93'ten %40'a inmesidir. Yalnızca hedef adetleri ayarlandı, hamle sayıları korunmuştur.
 >
 > | # | Ülke | Yemek | Hamle | Hedefler | Rastgele | Uzman (kalan hamle) |
 > |---|---|---|---|---|---|---|
@@ -233,14 +234,16 @@ Kurallar (kodda sabit):
 > | 8 | | Tikka Masala | 19 | 55 Salça, 45 Yoğurt, 30 Baharat | %69 | %100 (10,6) |
 > | 9 | | Palak Paneer | 19 | 55 Yeşillik (ıspanak), 50 Peynir, 45 Yoğurt | %68 | %99 (10,4) |
 > | 10 | Fas | Kefta Tajin | 21 | 65 Kıyma, 55 Salça | %66 | %100 (11,4) |
-> | 11 | | Harira | 19 | 60 Salça, 50 Yeşillik, 45 Baharat | %61 | %99 (10,0) |
-> | 12 | | Bastilla | 19 | 60 Hamur, 50 Kıyma, 55 Baharat | %58 | %99 (9,8) |
-> | 13 | Meksika | Taco | 22 | 80 Tortilla, 65 Kıyma | %52 | %100 (10,6) |
-> | 14 | | Burrito | 19 | 65 Kıyma, 60 Tortilla, 50 Mısır | %51 | %99 (9,3) |
-> | 15 | | Nachos | 19 | 65 Tortilla, 60 Peynir, 60 Yeşil Biber (jalapeño) | %49 | %100 (9,1) |
-> | 16 | Arjantin | Empanada | 22 | 85 Hamur, 70 Kıyma | %45 | %100 (10,1) |
-> | 17 | | Provoleta | 19 | 70 Peynir, 65 Yeşillik, 55 Baharat | %43 | %99 (8,7) |
-> | 18 | | Milanesa Napolitana | 19 | 70 Kıyma, 70 Salça, 55 Peynir | %40 | %99 (8,5) |
+> | 11 | | Harira 🦠 2/3/8 | 19 | 55 Salça, 50 Yeşillik, 45 Baharat | %62 | %100 (10,4) |
+> | 12 | | Bastilla 🦠 3/3/10 | 19 | 55 Hamur, 45 Kıyma, 50 Baharat | %59 | %100 (9,9) |
+> | 13 | Meksika | Taco 🦠 3/2/12 | 22 | 75 Tortilla, 65 Kıyma | %51 | %100 (11,3) |
+> | 14 | | Burrito 🦠 4/2/12 | 19 | 55 Kıyma, 60 Tortilla, 55 Mısır | %50 | %100 (9,4) |
+> | 15 | | Nachos 🦠 4/2/14 | 19 | 60 Tortilla, 55 Peynir, 60 Yeşil Biber (jalapeño) | %48 | %100 (9,1) |
+> | 16 | Arjantin | Empanada 🦠 5/2/14 | 22 | 75 Hamur, 70 Kıyma | %45 | %100 (10,8) |
+> | 17 | | Provoleta 🦠 5/2/16 | 19 | 60 Peynir, 60 Yeşillik, 55 Baharat | %44 | %100 (9,3) |
+> | 18 | | Milanesa Napolitana 🦠 6/2/16 | 19 | 65 Kıyma, 65 Salça, 55 Peynir | %40 | %99 (8,4) |
+>
+> 🦠 = küflü seviye; sayılar `moldStart / moldSpreadEvery / moldMax`. Küf Rastgele botu 5–10 puan zorlaştırdığı için bu seviyelerde hedefler düşürülerek eski orana geri getirildi.
 >
 > Notlar:
 > - 1000 oyun (Rastgele) ve 300 oyun (Uzman), sabit tohumlarla. Aynı ayarla çalıştırınca aynı sonuç çıkar.
@@ -250,7 +253,7 @@ Kurallar (kodda sabit):
 > - Uzman bot her seviyeyi neredeyse her zaman kazanıyor ve 8–13 hamle artırıyor; iyi oyuncu için oyun kolay kalabilir. Cihazda oynanınca gözden geçirin.
 > - 22 hamleli ilk yemeklerde (Pizza, Taco, Empanada) zorluk yalnızca yüksek hedeflerle sağlandı; hamle azaltmak da bir seçenek.
 >
-> **Bilgi Kartı metinleri:** İtalya, Meksika, Hindistan, Fas ve Arjantin metinleri Programcı tarafından yazıldı (GDD v1.2'de bu ülkelerin kaydı yoktu); editoryal kontrol gerekiyor. Milanesa Napolitana'nın adının bir restorandan geldiği bilgisi "anlatılır" düzeyinde.
+> **Bilgi Kartı metinleri:** 3 Aralık 2026'da 18 metnin hepsi 1–2 kısa cümleye (70–100 karakter) indirildi. İtalya, Meksika, Hindistan, Fas ve Arjantin metinleri Programcı tarafından yazıldı (GDD v1.2'de bu ülkelerin kaydı yoktu); editoryal kontrol gerekiyor.
 >
 > **Hangi seviye hangi taşları kullanır** (`LevelData.ingredients`, her seviyede 4 taş):
 >
@@ -267,14 +270,28 @@ Kurallar (kodda sabit):
 Bütün yuvalar şu an **boş**; boş yuvalar sessizce atlanır. Her yuvada birden fazla klip, ses seviyesi ve perde sapması ayarlanabilir.
 
 - **Müzik:** `Menu`, `Game`.
-- **Efektler:** `Swap`, `InvalidSwap`, `Match`, `Knife`, `Pot`, `Hat`, `Combo`, `SpecialCreated`, `CollectArrive`, `Win`, `Lose`, `OutOfMoves`, `Coin`, `Button`.
+- **Efektler:** `Swap`, `InvalidSwap`, `Match`, `Knife`, `Pot`, `Hat`, `Combo`, `SpecialCreated`, `CollectArrive`, `Win`, `Lose`, `OutOfMoves`, `Coin`, `Button`, `MoldClean`, `MoldSpread`.
 - `Match` zincirleme patlamalarda her adımda biraz daha tiz çalar. Kısa ve tonlu bir klip seçin, `pitchVariance` değeri 0 kalsın.
 - Bütün butonlara tıklama sesi otomatik eklenir.
 
 ### 4.4 Diğer metinler
-- Eğitim metinleri: `Game › GameSystems › TutorialController`.
+**Kural: oyun içi metinler kısa.** Uyarı ve ipuçları tek satır, açıklamalar en fazla 1–2 cümle.
+- Eğitim metinleri: `Game › GameSystems › TutorialController` (ilk seviye eğitimi ve küf ipucu `moldText`).
 - Panel metinleri: ilgili panelin bileşeninde (`ResultPanelUI`, `ExtraMovesPanelUI`, `PausePanelUI`, `ShopPanelUI`…).
-- Kıta ve ülke adları, bayrak renkleri: `World.asset`.
+- Kıta ve ülke adları, bayrak renkleri: `World.asset`. Uçuştaki "Sıradaki durak" yazısı: `MainMenuUI.nextStopHint`.
+
+### 4.5 Küf engeli
+- **Kural:** Küflü taş kaydırılamaz, eşleşmeye katılmaz, taşla birlikte düşer. Yanındaki taş patlarsa ya da bir güçlendiricinin alanına girerse küf temizlenir; taş patlamaz, normale döner.
+- **Yayılma:** `moldSpreadEvery` hamle boyunca hiç küf temizlenmezse küf rastgele bir komşu taşa geçer; en fazla `moldMax` taş. Karıştırmada küf yerinde kalır.
+- **Başlangıç:** `moldStart` kadar küf tahtanın alt yarısına rastgele ekilir.
+- **İlk karşılaşma:** Küflü ilk seviyede bir kez "Küf yayılıyor! Yanındaki taşı patlat." balonu çıkar (kayıtta `moldTutorialDone`).
+- **Görsel:** Yer tutucu kaplama `Tile.SetMold` içinde kodla kurulur; efektler `VfxLibrary` `MoldClean` / `MoldSpread`.
+- Kurallar tek yerde: `Core/MoldRules.cs` (oyun ve simülatör ortak kullanır). Testler: `MoldTests`.
+
+### 4.6 "Devam" ve uçak yolculuğu
+- Sonuç panelinde **TEKRAR / DEVAM / MENÜ**. Devam: son ülkede bitmemiş tarif varsa o ülkenin listesi açılır; ülke bittiyse açılış sırasındaki bitmemiş ilk ülkeye uçak uçar, sonra onun listesi açılır (`Menu/JourneyPlanner.cs`). Menü ve Pause › Ana Menü küreye döner.
+- Uçak: `MainMenu › PlaneFlight` (yer tutucu `Plane_Placeholder`; gerçek model `plane` alanına bağlanır). Rota: `GlobeBody › FlightRoute`, kesik çizgi `Mat_FlightRoute` + `T_RouteDash`. Uçuş süresi, kavis ve iğne zıplaması Inspector'dan.
+- Varış ülkesinin iğnesi `Pin_<Ülke>` adıyla bulunur; yeni ülkede bu isim kuralına uyun.
 
 ---
 

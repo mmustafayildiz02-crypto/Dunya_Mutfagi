@@ -48,3 +48,13 @@ MonoBehaviour:
     lifetime: 2.5
     tintWithIngredient: 0
     prewarm: 1
+  - id: 7
+    prefab: {fileID: 4175341880380130709, guid: 28609613b6f00194eb06ac3d2de8ff7c, type: 3}
+    lifetime: 0.8
+    tintWithIngredient: 0
+    prewarm: 4
+  - id: 8
+    prefab: {fileID: 4175341880380130709, guid: 191fc42ace1290949916cc981b544ff0, type: 3}
+    lifetime: 1
+    tintWithIngredient: 0
+    prewarm: 2

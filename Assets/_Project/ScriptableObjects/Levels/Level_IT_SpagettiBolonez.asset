@@ -16,7 +16,7 @@ MonoBehaviour:
   country: "\u0130talya"
   dishName: Spagetti Bolonez
   dish: {fileID: 11400000, guid: 22c36887277cfbc4f8c1bd66a9d4d8bb, type: 2}
-  history: "Bolonya'n\u0131n k\u0131ymal\u0131 rag\xF9 sosunun spagettiyle bulu\u015Ftu\u011Fu, d\xFCnyada \xE7ok sevilen bir makarna yeme\u011Fidir; \u0130talya'da bu sos daha \xE7ok tagliatelle gibi geni\u015F makarnalarla yenir. So\u011Fan, havu\xE7 ve kereviz ya\u011Fda kavrulur, k\u0131yma eklenip pi\u015Firilir; domatesle birlikte k\u0131s\u0131k ate\u015Fte koyula\u015Fana dek uzun s\xFCre kaynat\u0131l\u0131r. Ha\u015Flanm\u0131\u015F makarnayla harmanlan\u0131r, rendelenmi\u015F parmesanla servis edilir."
+  history: "Bolonya'n\u0131n k\u0131ymal\u0131 rag\xF9 sosu uzun uzun kaynar. Spagettiyle bulu\u015Fur, \xFCst\xFCne parmesan serpilir."
   keyIngredients:
   - Spagetti
   - "K\u0131yma"
@@ -37,3 +37,6 @@ MonoBehaviour:
     amount: 45
   - ingredient: {fileID: 11400000, guid: b7323f411428aca4d9587c0e2d9afcaf, type: 2}
     amount: 40
+  moldStart: 0
+  moldSpreadEvery: 2
+  moldMax: 16

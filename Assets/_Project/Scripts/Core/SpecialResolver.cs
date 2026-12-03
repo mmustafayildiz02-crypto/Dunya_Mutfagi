@@ -194,7 +194,7 @@ namespace DunyaMutfagi.Core
             foreach (var c in board.AllCells())
             {
                 int t = board[c];
-                if (t < 0) continue;
+                if (t < 0 || board.IsMoldy(c)) continue;
                 counts.TryGetValue(t, out int n);
                 counts[t] = ++n;
                 if (n > bestCount) { best = t; bestCount = n; }
