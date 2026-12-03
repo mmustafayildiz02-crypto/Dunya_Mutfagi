@@ -15,14 +15,14 @@ MonoBehaviour:
   dishName: "Mant\u0131"
   layers:
   - name: "Mant\u0131 taneleri"
-    prefab: {fileID: 960153083628533739, guid: 9d609c17862cdb840a6ef37c49f8d78a, type: 3}
+    prefab: {fileID: 3195997968346871421, guid: a355f00634af0fd41a61214c1cfac1ba, type: 3}
     mode: 0
     drivenBy: {fileID: 11400000, guid: d18696f489c03604596a1171c5dfe076, type: 2}
   - name: "Yo\u011Furt"
-    prefab: {fileID: 1809108102763782135, guid: d74e8fc081d50af498c5c4008572fb25, type: 3}
+    prefab: {fileID: 6698401302280142264, guid: b8fae7b90397313489852b8bb859cb25, type: 3}
     mode: 1
     drivenBy: {fileID: 11400000, guid: fa66e9ca3511d3e43a0a1e8d830b8777, type: 2}
   - name: "Sal\xE7a ve nane"
-    prefab: {fileID: 8819767426242518104, guid: c95cf0f29326d5c4785df07224521989, type: 3}
+    prefab: {fileID: 8574333434380219602, guid: f9d54efc66147bb40b86c08be4114b55, type: 3}
     mode: 2
     drivenBy: {fileID: 0}

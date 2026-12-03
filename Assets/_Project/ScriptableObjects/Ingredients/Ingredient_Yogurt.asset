@@ -15,5 +15,5 @@ MonoBehaviour:
   id: yogurt
   displayName: "Yo\u011Furt"
   placeholderColor: {r: 0.97, g: 0.97, b: 0.95, a: 1}
-  modelPrefab: {fileID: 313828473093874976, guid: ba56a8a0aabe32e4eb6d45a9bcf3a5f9, type: 3}
+  modelPrefab: {fileID: 4838334215264883838, guid: 43bbf9294c13e5a46875a33b1251639d, type: 3}
   icon: {fileID: 21300000, guid: db174993b235fa4489435780fa35f606, type: 3}
